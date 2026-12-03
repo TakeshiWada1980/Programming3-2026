@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+
+    <script>
+      MathJax = {
+        chtml: {
+          displayAlign: "left",
+          displayIndent: "1em",
+        },
+      };
+    </script>
+
+    
+
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+
+    <title>第08回 3I-プログラミング3</title>
+  </head>
+
+  <body>
+    <button
+      type="button"
+      class="openbtn"
+      aria-label="目次を開く"
+      aria-controls="g-nav"
+      aria-expanded="false"
+    >
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="g-nav" aria-hidden="true">
+      <div id="g-nav-list">
+        <!-- ---------------------------------------- -->
+         <ul>
+<li><a href="#連絡概要" id="toc-連絡概要"><span class="toc-section-number">1</span> 連絡・概要</a>
+<ul>
+<li><a href="#連絡" id="toc-連絡"><span class="toc-section-number">1.1</span> 連絡</a></li>
+<li><a href="#就活コンテスト応募時に提出するリポジトリのreadmeについて"
+id="toc-就活コンテスト応募時に提出するリポジトリのreadmeについて"><span
+class="toc-section-number">1.2</span>
+就活・コンテスト応募時に提出するリポジトリの「README」について</a></li>
+<li><a href="#今後の授業の流れ" id="toc-今後の授業の流れ"><span
+class="toc-section-number">1.3</span> 今後の授業の流れ</a></li>
+</ul></li>
+<li><a href="#データの永続化" id="toc-データの永続化"><span class="toc-section-number">2</span>
+データの永続化</a></li>
+<li><a href="#データベースについて" id="toc-データベースについて"><span
+class="toc-section-number">3</span> データベースについて</a>
+<ul>
+<li><a href="#nosql" id="toc-nosql"><span class="toc-section-number">3.1</span> NoSQL</a></li>
+<li><a href="#rdb" id="toc-rdb"><span class="toc-section-number">3.2</span> RDB</a></li>
+<li><a href="#orm" id="toc-orm"><span class="toc-section-number">3.3</span> ORM</a></li>
+<li><a href="#prisma-のインストール" id="toc-prisma-のインストール"><span
+class="toc-section-number">3.4</span> Prisma のインストール</a></li>
+<li><a href="#prisma-の初期化処理-セットアップ処理"
+id="toc-prisma-の初期化処理-セットアップ処理"><span class="toc-section-number">3.5</span> Prisma
+の初期化処理 (セットアップ処理)</a></li>
+<li><a href="#env-の内容確認" id="toc-env-の内容確認"><span class="toc-section-number">3.6</span>
+.env の内容確認</a></li>
+<li><a href="#prisma7.config.ts-の編集" id="toc-prisma7.config.ts-の編集"><span
+class="toc-section-number">3.7</span> prisma7.config.ts の編集</a></li>
+<li><a href="#schema.prisma-の確認" id="toc-schema.prisma-の確認"><span
+class="toc-section-number">3.8</span> schema.prisma の確認</a></li>
+<li><a href="#schema.prisma-の編集" id="toc-schema.prisma-の編集"><span
+class="toc-section-number">3.9</span> schema.prisma の編集</a></li>
+<li><a href="#データベースの作成と確認" id="toc-データベースの作成と確認"><span
+class="toc-section-number">3.10</span> データベースの作成と確認</a></li>
+<li><a href="#dbの初期データ投入の準備-srclibprisma.ts-の新規作成"
+id="toc-dbの初期データ投入の準備-srclibprisma.ts-の新規作成"><span
+class="toc-section-number">3.11</span> DBの初期データ投入の準備 (src/lib/prisma.ts
+の新規作成)</a></li>
+<li><a href="#dbの初期データの作成" id="toc-dbの初期データの作成"><span
+class="toc-section-number">3.12</span> DBの初期データの作成</a></li>
+<li><a href="#スキーマに変更を加えたときは" id="toc-スキーマに変更を加えたときは"><span
+class="toc-section-number">3.13</span> スキーマに変更を加えたときは…</a></li>
+</ul></li>
+<li><a href="#バックエンド-ウェブapi-の実装" id="toc-バックエンド-ウェブapi-の実装"><span
+class="toc-section-number">4</span> バックエンド (ウェブAPI) の実装</a>
+<ul>
+<li><a href="#apiの設計" id="toc-apiの設計"><span class="toc-section-number">4.1</span>
+APIの設計</a></li>
+<li><a href="#カテゴリの一覧を取得するウェブapiの実装"
+id="toc-カテゴリの一覧を取得するウェブapiの実装"><span class="toc-section-number">4.2</span>
+カテゴリの一覧を取得するウェブAPIの実装</a></li>
+<li><a href="#httpyac-を使ったapiのテスト" id="toc-httpyac-を使ったapiのテスト"><span
+class="toc-section-number">4.3</span> httpYac を使ったAPIのテスト</a></li>
+<li><a href="#カテゴリを追加するウェブapiの実装" id="toc-カテゴリを追加するウェブapiの実装"><span
+class="toc-section-number">4.4</span> カテゴリを追加するウェブAPIの実装</a></li>
+<li><a href="#カテゴリを追加するウェブapiの実装-コードの解説"
+id="toc-カテゴリを追加するウェブapiの実装-コードの解説"><span class="toc-section-number">4.5</span>
+カテゴリを追加するウェブAPIの実装 (コードの解説)</a></li>
+<li><a href="#カテゴリを削除するウェブapiの実装" id="toc-カテゴリを削除するウェブapiの実装"><span
+class="toc-section-number">4.6</span> カテゴリを削除するウェブAPIの実装</a></li>
+<li><a href="#カテゴリを編集するウェブapiの実装" id="toc-カテゴリを編集するウェブapiの実装"><span
+class="toc-section-number">4.7</span> カテゴリを編集するウェブAPIの実装</a></li>
+</ul></li>
+<li><a href="#次回の授業" id="toc-次回の授業"><span class="toc-section-number">5</span>
+次回の授業</a></li>
+</ul> 
+        <!-- ---------------------------------------- -->
+      </div>
+    </nav>
+
+    <header class="markdown-body">
+      <p>2026-3I プログラミング3 第08回 講義資料</p>
+      <p>2026年12月04日（金）1時限</p>
+    </header>
+
+    <main class="markdown-body">
+      <!-- ---------------------------------------- -->
+      <h1 data-number="1" id="連絡概要"><span class="header-section-number">1</span> 連絡・概要</h1>
+      <h2 data-number="1.1" id="連絡"><span class="header-section-number">1.1</span> 連絡</h2>
+      <p>後期中間試験、お疲れ様でした。</p>
+      <p>本科目の「後期中間成績」は、シラバス掲載のように <strong>小テスト1～5</strong> (計50点満点)
+      を<strong>30%</strong>、<a href="lecture05.html#課題1">課題1</a> (20点満点) を
+      <strong>70%</strong> の割合で総合して評価します。</p>
+      <ul>
+      <li>参考
+      <ul>
+      <li>2年 <a href="https://takeshiwada1980.github.io/Programming1-2026/">プログラミング1</a>
+      で作成されたポートフォリオの <a
+      href="https://omunet-my.sharepoint.com/:t:/g/personal/z21707r_omu_ac_jp/IQDC6QyXroEtTqpZ6Iz8GdDQAXyHAs3t6JGkZQvUPfEy4VA?e=CxhF07">作品共有</a>
+      <font size="-1">(学内のみ)</font></li>
+      <li>3年 <a href="https://takeshiwada1980.github.io/Programming3-2026/">プログラミング3</a>
+      で作成されたTodoアプリ (課題1) の <a
+      href="https://omunet-my.sharepoint.com/:t:/g/personal/z21707r_omu_ac_jp/IQCpSh7zTNpZS7kiYVonZhn5AR_f9MU1rABTV83lC9srbqI?e=bCn4QQ">作品共有</a>
+      <font size="-1">(学内のみ)</font></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="1.2" id="就活コンテスト応募時に提出するリポジトリのreadmeについて"><span
+      class="header-section-number">1.2</span>
+      就活・コンテスト応募時に提出するリポジトリの「README」について</h2>
+      <p>次のチェックリストに該当する項目が多いと、就活 (インターンシップを含む)
+      やコンテストへの応募において、アプリの魅力や自身の技術力が十分に伝わらず、アプリの利用やコードの確認にまで至らない可能性が高くなります。3項目以上該当する場合は、README
+      の見直しをお勧めします。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p><strong>アピール力に欠ける README</strong>、<strong>やっつけ仕事で作成した
+      README</strong>、<strong>生成AIの出力をそのまま貼り付けたような README</strong>
+      は、就活やコンテストへの応募までにアップデートしておくことをお勧めします。</p>
+      </div>
+      <ul>
+      <li>このアプリやサービスを使うことで「<strong>ユーザはどのような体験や価値を得られるのか</strong>」「<strong>ユーザのどのような困りごとを
+      (どのように) 解決するのか</strong>」が書かれていない (伝わってこない)。</li>
+      <li><strong>アプリを開発しようと思ったきっかけや、着想を得た体験・背景、特定の機能を実装しようと考えた理由</strong>
+      が書かれていない (伝わってこない)。</li>
+      <li>アプリの「起動方法」や「動作確認に必要な手順」が記載されていない。</li>
+      <li>アプリの使い方や操作方法の説明が不足している。</li>
+      <li>使用したプログラミング言語、フレームワーク、主要なライブラリが記載されていない。</li>
+      <li>技術面で注力したことや、チャレンジしたこと、工夫したことが具体的に記載されていない。</li>
+      <li>Markdown の機能 (見出し、強調、箇条書き、リンク、コードブロックなど)
+      が十分に活用されていない。</li>
+      <li><strong>スクリーンショットや GIF・APNG などの画像 (アニメーション)
+      が少なく、アプリの画面や動作の様子が伝わってこない</strong>。</li>
+      </ul>
+      <p>「<strong>README</strong>」は、単なるアプリの説明書ではなく、選考における「<strong>プレゼン資料</strong>」であると位置づけて、アプリの魅力や自身の技術力、開発にかけた思いが伝わるように仕上げてください。</p>
+      <p>また、「<strong>README</strong>」の改善には、生成AIを活用して添削や校正を受けることをお勧めします。そのうえで、教員やアドバイザからも助言をもらうとよいでしょう。</p>
+      <div class="prompts">
+      <ul>
+      <li>以下は、私が開発したウェブアプリの GitHub リポジトリです。<br />
+      https://github.com/XXXX/YYYY<br />
+      あなたは、IT企業でエンジニアの採用を担当する立場にあります。多数の応募者のリポジトリを限られた時間で確認することを想定して、このリポジトリの
+      README
+      を評価してください。アプリの魅力や開発者の技術力、発想力、課題解決力が十分に伝わる内容になっているか、実際にアプリを使ってみたい、ソースコードを詳しく見てみたいと思えるか、という観点から評価してください。<br />
+      また、ソースコードも確認したうえで、README
+      で十分にアピールできていない点や、追加・改善すべき内容について具体的な助言をしてください。過度な称賛や遠慮は不要です。</li>
+      <li>あなたは、IT企業でエンジニアのポートフォリオ面接の担当者です。<br />
+      https://github.com/XXXX/YYYY<br />
+      上記の GitHub
+      リポジトリが応募者のポートフォリオとして提出されたことを想定し、実際の面接でどのような質問をするかを考えてください。README
+      やソースコードの具体的な内容に基づいて、応募者が実装内容をどの程度理解しているか、技術選定や設計上の判断とその理由を自分の言葉で説明できるか、生成AIをどのように活用して開発を進めたかなどを確認するための質問を提示してください。また、それぞれの質問の意図も説明してください。</li>
+      </ul>
+      </div>
+      <h2 data-number="1.3" id="今後の授業の流れ"><span class="header-section-number">1.3</span>
+      今後の授業の流れ</h2>
+      <p>前回講義では <a href="https://microcms.io/">microCMS</a>
+      を使ってブログアプリの「<strong>バックエンド</strong>」を構築・構成しました。ここからの授業では、<strong><em>Next.js</em></strong>
+      を使って<strong>自前でバックエンドを実装</strong>していきます。</p>
+      <p>具体的には、<strong>データ永続化</strong>、ウェブAPI、ユーザ認証
+      (外部サービス利用)、投稿記事やカテゴリの <strong>CRUD操作機能
+      (フロントエンドによるフォームの実装も含む)</strong> などの実装を進めていきます。まずは、<span
+      class="masked">リレーショナルデータベース (RDB)</span>
+      を使ったバックエンドサイドの「<strong>データの永続化</strong>」からはじめていきます。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>ここから、また一段と難易度が高くなりますが、頑張っていきましょう🔥</p>
+      <p>なお、繰り返しになりますが、本科目は学修単位科目であり、1 回の授業あたり「4
+      時間相当の授業時間外学習」をすることを前提としたボリュームと進行速度となっています。<strong>1
+      週間の間隔をあけての 90
+      分の取り組みでは理解・習得できるものではないので、適宜、復習に努めてください</strong>。</p>
+      </div>
+      <p>「<strong>バックエンド</strong>」や「<strong>データの永続化</strong>」という概念は既に解説済みですが、もし、理解に自信がない場合は生成
+      AI を使って再確認しておいてください。</p>
+      <div class="prompts">
+      <ul>
+      <li>ウェブアプリ開発の文脈における「バックエンド」とは何ですか。</li>
+      <li>ウェブアプリ開発の文脈における「データの永続化」とは何ですか。</li>
+      </ul>
+      </div>
+      <div class="note type-tips">
+      <p><strong>リレーショナルデータベース (RDB)</strong>
+      については、2年次の「情報2」の第13回と第14回でも取り上げています。講義資料と教科書
+      (キタミ式ITパスポート)
+      の当該の章もあわせて復習しておくことをお勧めします。データベースに関して理論を含めた専門的な内容については、4年生の後期開講の「<strong>データベース工学</strong>
+      (学修単位・2単位)」で学びます。</p>
+      <ul>
+      <li><a href="https://takeshiwada1980.github.io/DB-2026/">2026年度 4I データベース工学
+      講義資料</a></li>
+      </ul>
+      </div>
+      <h1 data-number="2" id="データの永続化"><span class="header-section-number">2</span>
+      データの永続化</h1>
+      <p><a href="lecture04.html">第04回講義</a> と <a href="lecture05.html">第05回講義</a>
+      で取り組んだ「Todoアプリの開発」では、ウェブブラウザの機能である <a
+      href="lecture05.html#localstorageを利用したデータの永続化">ローカルストレージ</a>
+      (Window.localStorage API)
+      を使用して「データの永続化」を実装しました。つまり、フロントエンド側でデータの永続化を行なっていました。</p>
+      <p>しかし、ローカルストレージは
+      <strong>ウェブブラウザが管理する領域にデータを保存する仕組み</strong>
+      であるため、それを利用した Todo アプリでは、<span
+      class="masked">PCから登録したタスクを、スマートフォンから確認する</span>
+      といった使い方は、残念ながら <u>で・き・ま・せ・ん でした</u> 😭</p>
+      <div class="balloon char-01 face-04 tone-blue">
+      <p>また、同じ PC であっても、Chrome と Edge の間でデータを共有することは
+      <u>できませんでした</u>。「<strong>インターネットに接続できる環境であれば、デバイスや場所を問わずに利用できる</strong>」というのはウェブアプリの大きな利点ですが、ローカルストレージを使ったデータの永続化では、残念ながら、この利点を十分に活かすことができませんでした。</p>
+      </div>
+      <p>そこで、一般的なウェブアプリでは、<span
+      class="masked">バックエンド側の「データベース」などを利用してデータの永続化</span>
+      を行ないます。この方式であれば、先に述べた問題を解消できるだけでなく、次のようなメリットも得られます。</p>
+      <p>第一に、<strong>複数のユーザ間でデータを共有することが可能になります</strong>。例えば、チームでタスク
+      (Todo)
+      を管理する場合、メンバー全員が同じタスクリストを参照し、互いの更新内容を共有することができるようになります。</p>
+      <p>第二に、<strong>大量のデータを安全に管理することが可能になります</strong>。ローカルストレージには
+      <strong>保存容量の制限</strong> (= <span class="masked">文字列形式で約5MB</span> が一般的)
+      がありましたが、データベースを利用すれば、ギガバイト単位、さらには、それを超える規模のデータも扱うことができます。また、<strong>バックアップや復元の仕組み</strong>
+      を整えることで、障害や操作ミスによるデータ消失のリスクを低減することができます。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>もちろん、クラウド上にデータを保存する場合は、適切なセキュリティ対策は不可欠です。アクセス権限の設定や認証の仕組みに不備があると、第三者によるデータの閲覧、改ざん、削除など、深刻な被害につながる可能性があります。</p>
+      </div>
+      <p>また、リレーショナルデータベースとは異なる仕組みですが、<strong>オブジェクトストレージサービス</strong>
+      ( <a href="https://www.google.com/search?q=Amazon+S3とは">Amazon S3</a>、Azure Blob
+      Storage、Google Cloud Storage など)
+      を利用することで、画像、音声、動画といったバイナリデータを効率的に保存・管理することもできます。</p>
+      <p>ここから取り組む「ブログアプリの開発」では、こうしたメリットを活かすために、バックエンド側で
+      <strong>リレーショナルデータベース (RDB) を利用したデータの永続化</strong>
+      を実装していきます。</p>
+      <h3 data-number="2.0.1" id="定着確認"><span class="header-section-number">2.0.1</span>
+      定着確認</h3>
+      <ul>
+      <li>Window.localStorage API
+      は「ウェブサーバ」と「ウェブブラウザ」のどちらで提供される機能か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">ウェブブラウザ</span></li>
+      </ul></li>
+      <li>Window.localStorage API は HTTP/HTTPS 経由で利用する API
+      である。この説明は「適切」か「不適切」か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">不適切</span></li>
+      </ul></li>
+      <li>スマートフォンのブラウザからローカルストレージに保存した情報は、PCのブラウザからも適切な権限さえあれば参照できる。この説明は「適切」か「不適切」か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">不適切</span></li>
+      </ul></li>
+      <li>複数のユーザで同じタスクを共有する場合、保存先として「各ブラウザのローカルストレージ」と「バックエンドのデータベース」のどちらが適しているか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">バックエンドのデータベース</span></li>
+      </ul></li>
+      <li>Amazon S3 など、画像・音声・動画を保存・管理するサービスを何というか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">オブジェクトストレージサービス</span></li>
+      </ul></li>
+      </ul>
+      <h1 data-number="3" id="データベースについて"><span class="header-section-number">3</span>
+      データベースについて</h1>
+      <p>データベースの<strong>アーキテクチャ</strong> (内部の仕組み/データの整理方法)
+      は、大きく分けると「<strong>リレーショナルデータベース
+      (RDB)</strong>」と「<strong>NoSQL</strong>」の2つに分類することができます。</p>
+      <p>ここで取り組む「ブログアプリの開発」には、<strong>リレーショナルデータベース</strong>
+      を利用していきます。</p>
+      <h2 data-number="3.1" id="nosql"><span class="header-section-number">3.1</span> NoSQL</h2>
+      <p><strong>NoSQL</strong> (ノーエスキューエル)
+      の代表的なものとして「<strong>ドキュメント指向DB</strong>
+      (ドキュメント型DB)」があります。ドキュメント指向DBは、ウェブブラウザのローカルストレージと同様に
+      <strong>固定的なスキーマを必要とせず</strong>、<span
+      class="masked">「JSON形式」や「XML形式」など</span>
+      で表現されるデータを柔軟に格納できるという特徴を持っています。</p>
+      <p>ここで「<strong>固定的なスキーマを必要としない</strong>」とは、<span
+      class="masked">格納するデータのスキーマ (構造や型) が統一されていなくてもよい</span>
+      ということを意味します。</p>
+      <p>例えば、ドキュメント指向DBでは、以下のように <strong>異なるスキーマを持つレコード (データ)
+      を同じ保存領域に格納すること</strong> ができます。</p>
+      <div class="sourceCode" id="cb1" data-caption="1件目のレコード"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;user1&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;寝屋川タヌキ&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4"></a>  <span class="dt">&quot;age&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5"></a>  <span class="dt">&quot;hobbies&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;どんぐり収集&quot;</span><span class="ot">,</span> <span class="st">&quot;毛づくろい&quot;</span><span class="ot">]</span></span>
+<span id="cb1-6"><a href="#cb1-6"></a><span class="fu">}</span></span></code></pre></div>
+      <div class="sourceCode" id="cb2" data-caption="2件目のレコード"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;user2&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;萱島ウサギ&quot;</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4"></a>  <span class="dt">&quot;email&quot;</span><span class="fu">:</span> <span class="st">&quot;rabbit@example.com&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5"></a>  <span class="dt">&quot;skills&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-6"><a href="#cb2-6"></a>    <span class="dt">&quot;jump&quot;</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span></span>
+<span id="cb2-7"><a href="#cb2-7"></a>    <span class="dt">&quot;speed&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span></span>
+<span id="cb2-8"><a href="#cb2-8"></a>    <span class="dt">&quot;stealth&quot;</span><span class="fu">:</span> <span class="dv">4</span></span>
+<span id="cb2-9"><a href="#cb2-9"></a>  <span class="fu">}</span></span>
+<span id="cb2-10"><a href="#cb2-10"></a><span class="fu">}</span></span></code></pre></div>
+      <p>1件目のレコードは <code>age</code> と <code>hobbies</code>
+      という属性を持ち、2件目のレコードは、それらに代わって <code>email</code> と
+      <code>skills</code> という属性を持っています。このように、ドキュメント指向DBでは
+      <strong>レコード (データ) ごとに異なる項目や構造を持たせること</strong>
+      ができます。また、<span class="masked">配列や階層構造 (ネスト構造) を持つデータ</span>
+      を柔軟に格納できることも大きな特徴となっています。</p>
+      <p>さらに、多くのドキュメント指向DBでは <strong>JSON形式 (JavaScript Object Notation 形式) や
+      BSON などのJSONに関連する形式</strong> が採用されており、JavaScript / TypeScript
+      との親和性が高いことから、ウェブアプリ開発でも広く利用されています。特に、フロントエンドからバックエンド、データベースまで一貫して
+      <strong>JSONをベースとしたデータ構造を扱うことができる</strong> ため、<span
+      class="masked">データの形式や構造を変換する手間が少なくて済む</span>
+      というメリットがあります。</p>
+      <div class="prompts">
+      <ul>
+      <li>ドキュメント指向データベースの文脈において「BSON」について、JSONとの違いを含めて解説してください。</li>
+      </ul>
+      </div>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p>後述する <strong>RDB</strong> (リレーショナルデータベース) では、<strong>同じテーブル (表)
+      に格納されるすべてのレコードは、共通のカラム (列) を持つ</strong>
+      ことが要求されます。また、テーブルのスキーマ (カラムの名前、データ型、値に対する制約など)
+      は、原則として、レコードを登録する前に定義しておく必要があります。</p>
+      </div>
+      <p>ドキュメント指向DBの代表的なプロダクトとしては <a
+      href="https://www.google.com/search?q=MongoDBとは">MongoDB</a> (モンゴディービー) や <a
+      href="https://www.google.com/search?q=CouchDBとは">CouchDB</a> (カウチディービー)
+      があります。</p>
+      <p>また、ドキュメント指向DBをクラウド上で利用できるサービスとして、<a
+      href="https://www.google.com/search?q=Firebaseとは">Google Firebase</a> の Cloud Firestore、<a
+      href="https://www.google.com/search?q=Amazon+DynamoDBとは">Amazon DynamoDB</a>、<a
+      href="https://www.google.com/search?q=MongoDB+Atlasとは">MongoDB Atlas</a>
+      などがあり、様々なモバイルアプリやウェブアプリの開発に利用されています (Amazon DynamoDB
+      は「キーバリューストア型DB」としての特徴も持っています)。</p>
+      <p>特に、Firebase
+      のように、データベースに加えてユーザ認証やファイルストレージなど、アプリのバックエンドに必要となる様々な機能を提供するサービスは
+      <strong>BaaS</strong> (＝<span class="masked">Backend as a Service</span>) と呼ばれます。</p>
+      <p>このほか、NoSQLには「<strong>キーバリューストア型DB</strong>」や「<strong>グラフ型DB</strong>」「<strong>ワイドカラム型DB
+      (カラムファミリー型DB)</strong>」なども存在します。興味がある学生は、生成AIやウェブ検索を利用して、それぞれの概要や特徴を把握しておいてください。</p>
+      <div class="prompts">
+      <ul>
+      <li>NoSQLの代表的な種類であるドキュメント指向DB、キーバリューストア型DB、グラフ型DB、ワイドカラム型DBについて、それぞれの特徴や代表的な用途を説明してください。</li>
+      <li>ウェブアプリ開発の文脈において「BaaS」とは何ですか。専門用語をできるだけ避けて、初心者向けに提供される機能や導入するメリットを解説してください。</li>
+      </ul>
+      </div>
+      <h3 data-number="3.1.1" id="定着確認-1"><span class="header-section-number">3.1.1</span>
+      定着確認</h3>
+      <ul>
+      <li>原則としてスキーマの事前定義が要求されるのは「RDB」と「ドキュメント指向DB」のどちらか答えよ。
+      <ul>
+      <li>答え: <span class="masked">RDB</span></li>
+      </ul></li>
+      <li>RDBにおけるテーブルの「スキーマ」とは、どのようなものを指すか答えよ。
+      <ul>
+      <li>答え: <span class="masked">カラム (列) の名前、データ型、制約など</span></li>
+      </ul></li>
+      <li>オブジェクト指向プログラミングにおける「オブジェクト」は、その属性 (プロパティ)
+      として「配列」や「階層構造」を持つことがある。これらのオブジェクトをより直接的に扱えるのは「ドキュメント指向DB」と「RDB」のどちらか。
+      <ul>
+      <li>答え: <span class="masked">ドキュメント指向DB</span></li>
+      </ul></li>
+      <li>ドキュメント指向DBの代表的なプロダクト (≠クラウドサービス) を答えよ。
+      <ul>
+      <li>答え: <span class="masked">MongoDB、CouchDB</span></li>
+      </ul></li>
+      <li>ドキュメント指向DBで利用される、JavaScript と親和性の高いデータ形式を2つ答えよ。
+      <ul>
+      <li>答え: <span class="masked">JSON、BSON</span></li>
+      </ul></li>
+      <li>NoSQLデータベースにはいくつかの種類が存在する。そのなかでも代表的な3つの型を答えよ。
+      <ul>
+      <li>答え: <span class="masked">ドキュメント指向DB、キーバリュー型DB、グラフ型DB</span></li>
+      </ul></li>
+      <li>ウェブアプリ開発の文脈で「BaaS」とは何の略語か答えよ。
+      <ul>
+      <li>答え: <span class="masked">Backend as a Service</span></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="3.2" id="rdb"><span class="header-section-number">3.2</span> RDB</h2>
+      <p>RDB (Relational Database)
+      は、<strong>データをシンプルな「2次元の表形式」で管理することが特徴</strong>
+      のDBです。NoSQLの普及が進んだ現在でも、単に「DB」といえば RDB
+      を指すことが多いほど一般的であり、銀行システムやECサイトなど、様々なシステムで広く採用されています。</p>
+      <p>表形式によるデータ管理には多くのメリットがある一方で、<strong>可変長配列</strong> や
+      <strong>階層構造を持つデータ</strong>
+      を、その構造のまま扱うことには「<strong>適していない</strong>」という欠点があります。</p>
+      <div class="prompts">
+      <ul>
+      <li>プログラム開発者の視点では、オブジェクトデータをその構造のまま永続化できるドキュメント指向DBのほうが、RDBよりも扱いやすいように思えます。それでも、多くのシステムでRDBが採用されているのはなぜでしょうか。RDBの特徴やメリットを踏まえて解説してください。</li>
+      </ul>
+      </div>
+      <p>例えば、JavaScript / TypeScript
+      で、次のようなオブジェクトデータを扱っているとします。このデータでは
+      <strong>第07行目</strong>～<strong>第11行目</strong> のように、「カテゴリ」に関する情報が
+      <strong>階層構造を持ち、なおかつ、その配列の要素数が可変</strong> となっています (＝<span
+      class="masked">投稿記事によって、2個のカテゴリを持つ場合もあれば、3個のカテゴリを持つ場合もある</span>
+      という構造です)。</p>
+      <div class="sourceCode" id="cb3"
+      data-caption="階層構造および可変長配列を持つオブジェクトデータの例"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb3-1"><a href="#cb3-1"></a>[</span>
+<span id="cb3-2"><a href="#cb3-2"></a>  {</span>
+<span id="cb3-3"><a href="#cb3-3"></a>    id<span class="op">:</span> <span class="st">&quot;p-001&quot;</span><span class="op">,</span></span>
+<span id="cb3-4"><a href="#cb3-4"></a>    title<span class="op">:</span> <span class="st">&quot;JavaScriptだと動いたのに…な毎日&quot;</span><span class="op">,</span></span>
+<span id="cb3-5"><a href="#cb3-5"></a>    content<span class="op">:</span> <span class="st">&quot;TypeScriptに移行してから…&quot;</span><span class="op">,</span></span>
+<span id="cb3-6"><a href="#cb3-6"></a>    createdAt<span class="op">:</span> <span class="st">&quot;2024-03-19&quot;</span><span class="op">,</span></span>
+<span id="cb3-7"><a href="#cb3-7"></a>    categories<span class="op">:</span> [</span>
+<span id="cb3-8"><a href="#cb3-8"></a>      { id<span class="op">:</span> <span class="st">&quot;c-001&quot;</span><span class="op">,</span> name<span class="op">:</span> <span class="st">&quot;プログラミング&quot;</span> }<span class="op">,</span></span>
+<span id="cb3-9"><a href="#cb3-9"></a>      { id<span class="op">:</span> <span class="st">&quot;c-002&quot;</span><span class="op">,</span> name<span class="op">:</span> <span class="st">&quot;TypeScript&quot;</span> }<span class="op">,</span></span>
+<span id="cb3-10"><a href="#cb3-10"></a>      { id<span class="op">:</span> <span class="st">&quot;c-003&quot;</span><span class="op">,</span> name<span class="op">:</span> <span class="st">&quot;JavaScript&quot;</span> }<span class="op">,</span></span>
+<span id="cb3-11"><a href="#cb3-11"></a>    ]<span class="op">,</span></span>
+<span id="cb3-12"><a href="#cb3-12"></a>  }<span class="op">,</span></span>
+<span id="cb3-13"><a href="#cb3-13"></a>  {</span>
+<span id="cb3-14"><a href="#cb3-14"></a>    id<span class="op">:</span> <span class="st">&quot;p-002&quot;</span><span class="op">,</span></span>
+<span id="cb3-15"><a href="#cb3-15"></a>    title<span class="op">:</span> <span class="st">&quot;リストの[-1]ってマイナスなのになんで動くの?&quot;</span><span class="op">,</span></span>
+<span id="cb3-16"><a href="#cb3-16"></a>    content<span class="op">:</span> <span class="st">&quot;Pythonのリストで…&quot;</span><span class="op">,</span></span>
+<span id="cb3-17"><a href="#cb3-17"></a>    createdAt<span class="op">:</span> <span class="st">&quot;2024-03-24&quot;</span><span class="op">,</span></span>
+<span id="cb3-18"><a href="#cb3-18"></a>    categories<span class="op">:</span> [</span>
+<span id="cb3-19"><a href="#cb3-19"></a>      { id<span class="op">:</span> <span class="st">&quot;c-001&quot;</span><span class="op">,</span> name<span class="op">:</span> <span class="st">&quot;プログラミング&quot;</span> }<span class="op">,</span></span>
+<span id="cb3-20"><a href="#cb3-20"></a>      { id<span class="op">:</span> <span class="st">&quot;c-004&quot;</span><span class="op">,</span> name<span class="op">:</span> <span class="st">&quot;Python&quot;</span> }<span class="op">,</span></span>
+<span id="cb3-21"><a href="#cb3-21"></a>    ]<span class="op">,</span></span>
+<span id="cb3-22"><a href="#cb3-22"></a>  }<span class="op">,</span></span>
+<span id="cb3-23"><a href="#cb3-23"></a>]<span class="op">;</span></span></code></pre></div>
+      <p>このようなオブジェクトデータを <strong>RDBを用いて永続化する場合</strong>、一般的には <span
+      class="masked">正規化</span> という考え方に基づいて、次のように <strong>データを複数のテーブル
+      (表) に分けて管理</strong> します。</p>
+      <p><strong>■ posts テーブル</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>id</th>
+      <th>title</th>
+      <th>content</th>
+      <th>created_at</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>p-001</td>
+      <td>JavaScriptだと…</td>
+      <td>TypeScriptに移行…</td>
+      <td>2024-03-19</td>
+      </tr>
+      <tr>
+      <td>p-002</td>
+      <td>リストの[-1]って…</td>
+      <td>Pythonのリストで…</td>
+      <td>2024-03-24</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>■ categories テーブル</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>id</th>
+      <th>name</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>c-001</td>
+      <td>プログラミング</td>
+      </tr>
+      <tr>
+      <td>c-002</td>
+      <td>TypeScript</td>
+      </tr>
+      <tr>
+      <td>c-003</td>
+      <td>JavaScript</td>
+      </tr>
+      <tr>
+      <td>c-004</td>
+      <td>Python</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>■ posts_categories テーブル</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>post_id</th>
+      <th>category_id</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>p-001</td>
+      <td>c-001</td>
+      </tr>
+      <tr>
+      <td>p-001</td>
+      <td>c-002</td>
+      </tr>
+      <tr>
+      <td>p-001</td>
+      <td>c-003</td>
+      </tr>
+      <tr>
+      <td>p-002</td>
+      <td>c-001</td>
+      </tr>
+      <tr>
+      <td>p-002</td>
+      <td>c-004</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>このテーブル設計において、<code>posts_categories</code>
+      テーブルは、投稿記事とカテゴリを紐付ける橋渡しの役割を果たしています。このような
+      <strong>テーブル間の紐付けを管理するためのテーブル</strong> を「<strong>中間テーブル</strong>
+      (Join Table、Junction Table)」と呼びます。</p>
+      <p>中間テーブルを利用することで、<strong>1つの投稿記事に複数のカテゴリを設定でき</strong>、なおかつ、<strong>1つのカテゴリを複数の投稿記事に設定できる</strong>
+      という <span class="masked">多対多 (N:N)</span> の関係を RDB
+      で表現することができるようになります。</p>
+      <p>RDB
+      では、このようにデータの構造を整理して、データの冗長性や更新時に生じる不整合を解消することを
+      <strong>データの正規化 (Normalization)</strong> と呼びます。正規化によって、<span
+      class="masked">不要なデータの重複</span>
+      を減らし、<strong>データの一貫性を維持しやすくする</strong> ことができます。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>RDBにおける「<strong>中間テーブル</strong>」や「<strong>多対多
+      (N:N)</strong>」の概念については「<a
+      href="https://qiita.com/ramuneru/items/db43589551dd0c00fef9">やさしい図解で学ぶ 中間テーブル
+      多対多
+      概念編</a>」などを参照してください。詳しくは、4年生後期開講の「<strong>データベース工学</strong>」で学びます。</p>
+      </div>
+      <p>このようにデータを管理することで、例えば、カテゴリ <code>c-001</code>
+      の名前を「<strong>プログラミング</strong>」から「<strong>コーディング</strong>」に変更したいときには、<code>categories</code>
+      テーブル内の1件のレコードを更新するだけで済みます。そのカテゴリが何千件、何万件の投稿記事に紐付けられていたとしても、個々の投稿記事のデータを更新する必要はありません。</p>
+      <p>一方で、RDB
+      を利用する場合、プログラムからデータを保存したり、読み込んだりする際に、<strong>オブジェクト形式と表形式の間でデータを変換する処理</strong>
+      が必要になります。</p>
+      <p>具体的には、データを保存する際には、<span
+      class="masked">オブジェクトの内容を複数のテーブルに分けて記録するためのクエリ (SQL文)
+      を作成し、それをRDBに発行する</span>
+      必要があります。逆に、データを読み込む際には、各テーブルから必要なデータを取得するためのクエリ
+      (SQL文) を発行し、その実行結果として得られる <strong>平坦な表形式のデータ (レコードの配列)
+      を、階層構造を持つオブジェクトデータに再構築する</strong> 必要があります。</p>
+      <div class="note type-tips">
+      <p>SQL (エス・キュー・エル: Structured Query Language)
+      は、RDBに対してデータの検索・取得・挿入・更新・削除や、テーブルの作成・変更などを指示するための言語です。</p>
+      </div>
+      <p>このような「オブジェクトデータ」と「リレーショナルデータ」の構造や表現方法の違いに起因する問題を
+      <span class="masked">O/Rインピーダンスミスマッチ (Object-Relational Impedance Mismatch)</span>
+      と呼びます。</p>
+      <div class="prompts">
+      <ul>
+      <li>O/Rインピーダンスミスマッチに関する質問です。現在、TypeScriptを使ってブログアプリを開発しています。ブログ記事とカテゴリは多対多
+      (N:N)
+      の関係にあり、RDBでは中間テーブルを利用して管理しています。先生から、RDBから取得した表形式のデータ
+      (レコードの配列)
+      を、プログラムで扱う階層構造を持つオブジェクトデータに再構築する必要があると説明されました。この変換について、具体的なデータ例を示しながら解説してください。変換処理のプログラムコードを知りたいのではなく、変換前後のデータ構造と、その変換が必要になる理由を理解したいです。</li>
+      </ul>
+      </div>
+      <h3 data-number="3.2.1" id="定着確認-2"><span class="header-section-number">3.2.1</span>
+      定着確認</h3>
+      <ul>
+      <li><p>投稿記事とカテゴリの多対多の関係を RDB
+      で管理するために、両者を紐付けるテーブルを何というか答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">中間テーブル</span></li>
+      </ul></li>
+      <li><p>RDB
+      で不要なデータの重複を減らし、データの一貫性を維持しやすくするために、データの構造を整理することを何というか答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">データの正規化</span></li>
+      </ul></li>
+      <li><p>オブジェクトデータとリレーショナルデータの構造や表現方法の違いに起因する問題を何というか答えよ。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">O/R インピーダンスミスマッチ</span></li>
+      </ul></li>
+      <li><p>次の3つのテーブルは、投稿記事とカテゴリを正規化して保存したものである。「検索画面をつくった」という記事のカテゴリの「名前」をすべて答えよ
+      (順不同)。</p>
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">「データベース」、「TypeScript」</span></li>
+      </ul>
+      <p><strong>posts テーブル (投稿記事)</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>id</th>
+      <th>title</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>p-001</td>
+      <td>はじめてのブログ制作</td>
+      </tr>
+      <tr>
+      <td>p-002</td>
+      <td>検索画面をつくった</td>
+      </tr>
+      <tr>
+      <td>p-003</td>
+      <td>画面の配色を考える</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>categories テーブル (カテゴリ)</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>id</th>
+      <th>name</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>c-001</td>
+      <td>プログラミング</td>
+      </tr>
+      <tr>
+      <td>c-002</td>
+      <td>デザイン</td>
+      </tr>
+      <tr>
+      <td>c-003</td>
+      <td>データベース</td>
+      </tr>
+      <tr>
+      <td>c-004</td>
+      <td>TypeScript</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><strong>posts_categories テーブル (中間テーブル)</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>post_id</th>
+      <th>category_id</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>p-001</td>
+      <td>c-001</td>
+      </tr>
+      <tr>
+      <td>p-002</td>
+      <td>c-003</td>
+      </tr>
+      <tr>
+      <td>p-003</td>
+      <td>c-002</td>
+      </tr>
+      <tr>
+      <td>p-002</td>
+      <td>c-004</td>
+      </tr>
+      <tr>
+      <td>p-001</td>
+      <td>c-004</td>
+      </tr>
+      </tbody>
+      </table></li>
+      </ul>
+      <h2 data-number="3.3" id="orm"><span class="header-section-number">3.3</span> ORM</h2>
+      <p>O/Rインピーダンスミスマッチを解消・軽減するための技術として <strong>Object-Relational
+      Mapping (ORM)</strong>
+      があります。これは、オブジェクト指向プログラミングにおける「オブジェクトモデル」と、RDBにおける「リレーショナルモデル」の間の
+      <strong>「溝」を埋める (両者の構造や表現方法の違いを吸収する) ための仕組み</strong>
+      になります。</p>
+      <p>この Object-Relational Mapping を実現するツールやライブラリは <strong>Object-Relational
+      Mapper (ORM)</strong>
+      と呼ばれます。ORMを利用することで、開発者はデータの変換処理やSQL文の生成をORMに任せることができ、<strong>SQL文を直接記述することなく</strong>、RDBに格納されるデータを
+      <span class="masked">プログラミング言語のネイティブなオブジェクトとして扱うこと</span>
+      ができます。</p>
+      <p>TypeScript / JavaScript 向けのORMとしては <strong>Prisma (プリズマ)</strong> や
+      <strong>Drizzle (ドリズル)</strong>
+      が広く利用されています。今回の「ブログアプリの開発」でも、Prismaを積極的に活用して、RDBとのデータのやり取りを実装していきます。</p>
+      <div class="prompts">
+      <ul>
+      <li>ブログアプリを開発しようと思って勉強しているのですが、そのなかで ORM (Object-Relational
+      Mapper) ってのがでてきました。まったく、イメージがつかないので、解説してください。どうも
+      Prisma ってのを使うみたいです。</li>
+      </ul>
+      </div>
+      <h3 data-number="3.3.1" id="定着確認-3"><span class="header-section-number">3.3.1</span>
+      定着確認</h3>
+      <ul>
+      <li>ORM を利用すると、SQL 文の生成やデータの変換処理を ORM
+      に任せられる。この説明は「適切」か「不適切」か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">適切</span></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="3.4" id="prisma-のインストール"><span
+      class="header-section-number">3.4</span> Prisma のインストール</h2>
+      <p>第07回までのプロジェクトを引き継ぎ、Next.js と eslint-config-next を 16.4.6
+      に揃えていきます (セキュリティ更新があったので)。<strong>next.config.ts</strong>
+      は変更せず、Cache Components を無効にする設定と、既存の Tailwind
+      設定はそのまま利用していきます。</p>
+      <p>また、ORM である Prisma 関連のパッケージは 7.10.1 に固定して導入していきます。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>Next.js の起動時などに、更新先のバージョンと「Upgrade now」「Skip」「Skip until next
+      version」の選択肢が表示された場合は、<strong>「Skip」を選択してください</strong>。授業では、動作確認済みの
+      16.4.6 に環境をそろえるためです。</p>
+      <pre><code>⚠ Installed Next.js version 16.4.3 is affected by a known security vulnerability.
+
+Next.js security version upgrade available: 16.4.3 -&gt; 16.5.0
+
+    Upgrade now
+  ❯ Skip
+    Skip until next version</code></pre>
+      </div>
+      <p>まずは、プロジェクトフォルダのなかに <a
+      href="https://www.npmjs.com/package/prisma">Prisma</a> をインストールしていきます。VSCode
+      でプロジェクトフォルダを開き、そのターミナルから、以下のコマンドを順番に実行してください。</p>
+      <div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> i <span class="at">--save-exact</span> next@16.4.6</span></code></pre></div>
+      <div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> i <span class="at">-D</span> <span class="at">--save-exact</span> eslint-config-next@16.4.6</span></code></pre></div>
+      <div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> i <span class="at">-D</span> <span class="at">--save-exact</span> prisma@7.10.1 dotenv@17.4.2</span></code></pre></div>
+      <div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> i <span class="at">--save-exact</span> @prisma/adapter-better-sqlite3@7.10.1 @prisma/client@7.10.1</span></code></pre></div>
+      <p>作業的に実行するのではなく、各コマンドについて「<strong>何のために実行するのか</strong>」「<strong>各オプションにはどのような意味があるのか</strong>」「<strong>実行によって何が起こるのか</strong>」を考えながら進めてください。不明な点は、生成AIなどを利用して調べてください。</p>
+      <div class="prompts">
+      <ul>
+      <li>Next.js において、Prisma (v7) を ORM として用いて RDB (SQLite3)
+      を利用しようと考えています。このためには
+      <code>prisma</code>、<code>@prisma/adapter-better-sqlite3</code>、<code>@prisma/client</code>
+      というライブラリが必要なことが分かったのですが、それぞれの役割の違いについて教えてください。また、<code>-D</code>
+      オプションをつけてインストールすべきライブラリはどれですか。Prisma 7.10.1
+      を使用する前提で回答してください。</li>
+      </ul>
+      </div>
+      <p>また、データベースの「<strong>初期データ</strong> (Seed)」を作成する際に tsx
+      を使用するので、こちらもプロジェクトのローカルにインストールしてください。</p>
+      <div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> i <span class="at">-D</span> <span class="at">--save-exact</span> tsx@4.23.15</span></code></pre></div>
+      <p><strong>tsx</strong> は <a href="lecture01.html#tsx-と-vitest-の追加">第01回講義</a>
+      でも解説したように <span class="masked">TypeScript を手動で JavaScript に変換せずに Node.js
+      上で実行するためのツール</span> になります。</p>
+      <div class="note type-caution">
+      <p><strong>注意: npm 12 を使用している場合</strong></p>
+      <p><code>npm -v</code> でバージョンを確認してください。</p>
+      <p><strong>npm 12</strong>
+      では、依存パッケージのインストールスクリプトが既定でブロックされるという問題が発生します。上記の
+      prisma
+      関連のパッケージのインストール後、次のコマンドを順番に実行し、その問題を解決してください。</p>
+      <div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install-scripts ls</span></code></pre></div>
+      <div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install-scripts approve prisma @prisma/engines better-sqlite3 esbuild unrs-resolver</span></code></pre></div>
+      <div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> rebuild prisma @prisma/engines better-sqlite3 esbuild unrs-resolver</span></code></pre></div>
+      <p>これらは、今回使用するパッケージのスクリプトを許可し、SQLite
+      への接続などに必要な準備を行なうための手順となります。npm 11
+      以前では、この追加手順は不要です。</p>
+      <p>最終的に、以下のようなログが出力されれば OK です。</p>
+      <pre><code>rebuilt dependencies successfully</code></pre>
+      </div>
+      <div class="note type-caution">
+      <p><strong>セキュリティ脆弱性に対する緊急対応</strong></p>
+      <p>npmコマンドを実行した際に「<strong>XX high severity vulnerability</strong>」や「<strong>XX
+      vulnerabilities (Y moderate, Z critical)</strong>」のように表示されたときは <span
+      class="masked">既存のライブラリにセキュリティ脆弱性</span>
+      が検出されたことを意味します。開発環境としてインストール済みのパッケージのなかに脆弱性を持つものが存在し、それに対してアップデート対応を促すメッセージとなっています。</p>
+      <p>「<strong>XX high severity
+      vulnerability</strong>」のようなメッセージが表示されたときは、まずは以下のコマンドで詳細を確認してください。</p>
+      <div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> audit</span></code></pre></div>
+      <p>監査結果を確認したら、教員の案内に従って対応してください。</p>
+      </div>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p><code>npm audit fix</code> は依存関係を変更し、<code>npm audit fix --force</code>
+      はメジャーバージョンの変更も行なうことがあるため、現時点では実行しないでください。</p>
+      <ul>
+      <li>実際にデプロイする段階においてまとめてアップデートしていきます。</li>
+      </ul>
+      </div>
+      <div class="prompts">
+      <ul>
+      <li>脆弱性が見つかったため、ライブラリをアップデートするように指示されました。<code>npm audit fix</code>
+      と <code>npm audit fix --force</code> の違いについて教えてください。</li>
+      </ul>
+      </div>
+      <h2 data-number="3.5" id="prisma-の初期化処理-セットアップ処理"><span
+      class="header-section-number">3.5</span> Prisma の初期化処理 (セットアップ処理)</h2>
+      <p>次に Prisma を <strong>使用するための準備</strong> を行なっていきます。
+      この初期化処理は、プロジェクトのローカル環境に Prisma をインストール後、基本的に <span
+      class="masked">初回のみに実行すればよい</span> ものとなります。</p>
+      <p>VSCodeのターミナルから次のコマンドを実行してください。<code>npm</code> ではなく
+      <code>npx</code> であることに注意してください。<code>--datasource-provider sqlite</code>
+      のオプションにより、DB として <strong>SQLite</strong> (エスキューライト、スクライト)
+      を使用する設定にするように指示しています。</p>
+      <p>なお、Prisma は「SQLite」の他に MySQL、PostgreSQL など様々な DB に対応しています。</p>
+      <div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> prisma init <span class="at">--datasource-provider</span> sqlite <span class="at">--output</span> ../src/generated/prisma <span class="at">--no-skills</span></span></code></pre></div>
+      <p><code>--output</code> は Prisma Client の生成先を指定し、<code>--no-skills</code>
+      は開発エージェント用スキルの追加を省略するオプションです。</p>
+      <p>このコマンドを実行すると、</p>
+      <ul>
+      <li>プロジェクトフォルダの直下に <strong>prisma</strong>
+      というフォルダが作成され、さらに、そのなかに <strong>schema.prisma</strong> という
+      <strong>設定ファイル</strong> が作成されます。</li>
+      <li>プロジェクトフォルダの直下に <strong>prisma7.config.ts</strong>
+      という設定ファイルも作成されます。</li>
+      <li>プロジェクトフォルダの直下の <strong>.env</strong> ( <a
+      href="lecture07.html#準備-環境変数の設定">前回講義</a> で <span
+      class="masked">環境変数の設定</span> を記述したファイル) に環境変数 <code>DATABASE_URL</code>
+      が追記されます。</li>
+      </ul>
+      <figure>
+      <img src="figs/08/vscode_01.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <h2 data-number="3.6" id="env-の内容確認"><span class="header-section-number">3.6</span> .env
+      の内容確認</h2>
+      <p><strong>.env</strong> を開いて、Prisma
+      の初期化処理によって追記された内容を確認してください。<code>#</code> から開始する行は
+      <strong>コメント</strong> なので編集・削除しても問題ありません。</p>
+      <p>ファイルの最後のほうに <code>DATABASE_URL</code> という環境変数設定が追加され、そこに
+      <code>"file:./dev.db"</code> がセット (代入) されていることが確認できると思います。</p>
+      <div class="sourceCode" id="cb16" data-caption=".env"><pre
+      class="sourceCode numberSource sh numberLines"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1"></a><span class="co"># microCMS</span></span>
+<span id="cb16-2"><a href="#cb16-2"></a><span class="va">NEXT_PUBLIC_MICROCMS_BASE_EP</span><span class="op">=</span>https://XXXXX.microcms.io/api/v1</span>
+<span id="cb16-3"><a href="#cb16-3"></a><span class="va">NEXT_PUBLIC_MICROCMS_API_KEY</span><span class="op">=</span>YYYYY</span>
+<span id="cb16-4"><a href="#cb16-4"></a></span>
+<span id="cb16-5"><a href="#cb16-5"></a><span class="co"># prisma ▼▼ 追加されていることを確認 ▼▼</span></span>
+<span id="cb16-6"><a href="#cb16-6"></a><span class="va">DATABASE_URL</span><span class="op">=</span><span class="st">&quot;file:./dev.db&quot;</span></span></code></pre></div>
+      <p>これは <span class="masked">Prisma がデータベース接続に際して参照する環境変数</span>
+      で、この値によって、Prisma は <strong>dev.db</strong> という「<strong>SQLite
+      のデータベースファイル</strong>
+      (現時点ではまだ作成されていません)」に接続するようになります。</p>
+      <h2 data-number="3.7" id="prisma7.config.ts-の編集"><span
+      class="header-section-number">3.7</span> prisma7.config.ts の編集</h2>
+      <p><strong>prisma7.config.ts</strong> は、<strong>Prisma
+      全体の挙動を制御する設定ファイル</strong> となります。</p>
+      <p>以下の内容に書き換えて保存してください。<strong>シーディング</strong> (seeding)
+      の設定として <code>seed: "tsx prisma/seed.ts",</code>
+      を追加しています。シーディングとは、データベースに初期データを投入するための処理を指します。</p>
+      <div class="sourceCode" id="cb17" data-caption="prisma7.config.ts"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb17-1"><a href="#cb17-1"></a><span class="co">// This file was generated by Prisma, and assumes you have installed the following:</span></span>
+<span id="cb17-2"><a href="#cb17-2"></a><span class="co">// npm install --save-dev prisma dotenv</span></span>
+<span id="cb17-3"><a href="#cb17-3"></a><span class="im">import</span> <span class="st">&quot;dotenv/config&quot;</span><span class="op">;</span></span>
+<span id="cb17-4"><a href="#cb17-4"></a><span class="im">import</span> { defineConfig } <span class="im">from</span> <span class="st">&quot;prisma/config&quot;</span><span class="op">;</span></span>
+<span id="cb17-5"><a href="#cb17-5"></a></span>
+<span id="cb17-6"><a href="#cb17-6"></a><span class="im">export</span> <span class="im">default</span> <span class="fu">defineConfig</span>({</span>
+<span id="cb17-7"><a href="#cb17-7"></a>  schema<span class="op">:</span> <span class="st">&quot;prisma/schema.prisma&quot;</span><span class="op">,</span></span>
+<span id="cb17-8"><a href="#cb17-8"></a>  migrations<span class="op">:</span> {</span>
+<span id="cb17-9"><a href="#cb17-9"></a>    path<span class="op">:</span> <span class="st">&quot;prisma/migrations&quot;</span><span class="op">,</span></span>
+<span id="cb17-10"><a href="#cb17-10"></a>    seed<span class="op">:</span> <span class="st">&quot;tsx prisma/seed.ts&quot;</span><span class="op">,</span> <span class="co">// 追記</span></span>
+<span id="cb17-11"><a href="#cb17-11"></a>  }<span class="op">,</span></span>
+<span id="cb17-12"><a href="#cb17-12"></a>  datasource<span class="op">:</span> {</span>
+<span id="cb17-13"><a href="#cb17-13"></a>    url<span class="op">:</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span>[<span class="st">&quot;DATABASE_URL&quot;</span>]<span class="op">,</span></span>
+<span id="cb17-14"><a href="#cb17-14"></a>  }<span class="op">,</span></span>
+<span id="cb17-15"><a href="#cb17-15"></a>})<span class="op">;</span></span></code></pre></div>
+      <p><strong>第10行目</strong> では、<strong>シーディングコマンド</strong> (
+      <code>npx prisma db seed</code> ) を実行したときに参照されるファイル
+      (<strong>prisma/seed.ts</strong>) を指定しています。現時点では、まだ
+      <strong>prisma/seed.ts</strong> は存在しません。</p>
+      <p><strong>第13行目</strong> では <strong>.env</strong> ファイルの <code>DATABASE_URL</code>
+      から <strong>DB接続情報</strong>
+      を読み取るように指示しています。現状では、<code>DATABASE_URL</code> に
+      <code>file:./dev.db</code> が設定されています。</p>
+      <h2 data-number="3.8" id="schema.prisma-の確認"><span class="header-section-number">3.8</span>
+      schema.prisma の確認</h2>
+      <p><strong>prisma</strong> フォルダのなかの <strong>schema.prisma</strong>
+      を開いて、次のような内容になっていることを確認してください。</p>
+      <ul>
+      <li>このファイルのなかで <code>//</code> から開始する行は <strong>コメント</strong>
+      なので編集・追加削除して問題ありません。</li>
+      </ul>
+      <div class="sourceCode" id="cb18" data-caption="prisma/schema.prisma"><pre
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb18-1"><a href="#cb18-1"></a>generator client {</span>
+<span id="cb18-2"><a href="#cb18-2"></a>  provider = &quot;prisma-client&quot;</span>
+<span id="cb18-3"><a href="#cb18-3"></a>  output   = &quot;../src/generated/prisma&quot;</span>
+<span id="cb18-4"><a href="#cb18-4"></a>}</span>
+<span id="cb18-5"><a href="#cb18-5"></a></span>
+<span id="cb18-6"><a href="#cb18-6"></a>datasource db {</span>
+<span id="cb18-7"><a href="#cb18-7"></a>  provider = &quot;sqlite&quot;</span>
+<span id="cb18-8"><a href="#cb18-8"></a>}</span></code></pre></div>
+      <p><strong>第02行目</strong> では、JavaScript (TypeScript) に対応した「Prisma
+      Client」を生成することを指定しています。Prisma Client クラスから生成されるインスタンスを通して
+      <span class="masked">(SQLを記述することなく) TypeScript プログラムから DB のCRUD操作</span>
+      ができるようになります。</p>
+      <p><strong>第03行目</strong> では、次のセクションで <strong>schema.prisma</strong>
+      に追記する「<strong>DBのスキーマ定義</strong>」から自動生成する
+      <strong>型情報などを出力するフォルダ</strong> を指定しています。</p>
+      <p><strong>第07行目</strong> では、使用するDB (Prismaが接続するDB)
+      が「<strong>SQLite</strong>」であることを指定しています。</p>
+      <p>また、<strong>schema.prisma</strong> は、<span class="masked">データベースのスキーマ定義
+      (＝テーブルやフィールドの構造定義)</span>
+      を記述するファイルとしての役割も持ちます。次のセクションでは
+      <strong>ブログアプリに必要となる各テーブルのスキーマを定義</strong>していきます。</p>
+      <h2 data-number="3.9" id="schema.prisma-の編集"><span class="header-section-number">3.9</span>
+      schema.prisma の編集</h2>
+      <p><strong>ブログアプリに必要な各種データ (投稿記事、カテゴリ) を保存するためのスキーマ
+      (データ構造や制約)</strong> を <strong>schema.prisma</strong>
+      に記述していきます。まず、<strong>schema.prisma</strong>
+      を次のように書き換えて、保存してください。</p>
+      <div class="sourceCode" id="cb19" data-caption="prisma/schema.prisma"><pre
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb19-1"><a href="#cb19-1"></a>// このファイルを更新したら...</span>
+<span id="cb19-2"><a href="#cb19-2"></a>// 0. `npm run dev` や `npx prisma studio` を停止</span>
+<span id="cb19-3"><a href="#cb19-3"></a>// 1. dev.db を削除</span>
+<span id="cb19-4"><a href="#cb19-4"></a>// 2. npx prisma db push</span>
+<span id="cb19-5"><a href="#cb19-5"></a>// 3. npx prisma generate</span>
+<span id="cb19-6"><a href="#cb19-6"></a>// 4. npx prisma db seed</span>
+<span id="cb19-7"><a href="#cb19-7"></a></span>
+<span id="cb19-8"><a href="#cb19-8"></a>generator client {</span>
+<span id="cb19-9"><a href="#cb19-9"></a>  provider = &quot;prisma-client&quot;</span>
+<span id="cb19-10"><a href="#cb19-10"></a>  output   = &quot;../src/generated/prisma&quot;</span>
+<span id="cb19-11"><a href="#cb19-11"></a>}</span>
+<span id="cb19-12"><a href="#cb19-12"></a></span>
+<span id="cb19-13"><a href="#cb19-13"></a>datasource db {</span>
+<span id="cb19-14"><a href="#cb19-14"></a>  provider = &quot;sqlite&quot;</span>
+<span id="cb19-15"><a href="#cb19-15"></a>}</span>
+<span id="cb19-16"><a href="#cb19-16"></a></span>
+<span id="cb19-17"><a href="#cb19-17"></a>// 投稿記事テーブル</span>
+<span id="cb19-18"><a href="#cb19-18"></a>model Post {</span>
+<span id="cb19-19"><a href="#cb19-19"></a>  id             String @id @default(uuid())</span>
+<span id="cb19-20"><a href="#cb19-20"></a>  title          String</span>
+<span id="cb19-21"><a href="#cb19-21"></a>  content        String</span>
+<span id="cb19-22"><a href="#cb19-22"></a>  coverImageURL  String</span>
+<span id="cb19-23"><a href="#cb19-23"></a>  createdAt      DateTime @default(now())</span>
+<span id="cb19-24"><a href="#cb19-24"></a>  updatedAt      DateTime @updatedAt</span>
+<span id="cb19-25"><a href="#cb19-25"></a>  categories     PostCategory[]</span>
+<span id="cb19-26"><a href="#cb19-26"></a>}</span>
+<span id="cb19-27"><a href="#cb19-27"></a></span>
+<span id="cb19-28"><a href="#cb19-28"></a>// カテゴリテーブル</span>
+<span id="cb19-29"><a href="#cb19-29"></a>model Category {</span>
+<span id="cb19-30"><a href="#cb19-30"></a>  id         String @id @default(uuid())</span>
+<span id="cb19-31"><a href="#cb19-31"></a>  name       String @unique</span>
+<span id="cb19-32"><a href="#cb19-32"></a>  createdAt  DateTime @default(now())</span>
+<span id="cb19-33"><a href="#cb19-33"></a>  updatedAt  DateTime @updatedAt</span>
+<span id="cb19-34"><a href="#cb19-34"></a>  posts      PostCategory[]</span>
+<span id="cb19-35"><a href="#cb19-35"></a>}</span>
+<span id="cb19-36"><a href="#cb19-36"></a></span>
+<span id="cb19-37"><a href="#cb19-37"></a>// 投稿記事とカテゴリを紐づける中間テーブル</span>
+<span id="cb19-38"><a href="#cb19-38"></a>model PostCategory {</span>
+<span id="cb19-39"><a href="#cb19-39"></a>  id          String @id @default(uuid())</span>
+<span id="cb19-40"><a href="#cb19-40"></a>  postId      String</span>
+<span id="cb19-41"><a href="#cb19-41"></a>  categoryId  String</span>
+<span id="cb19-42"><a href="#cb19-42"></a>  createdAt   DateTime @default(now())</span>
+<span id="cb19-43"><a href="#cb19-43"></a>  updatedAt   DateTime @updatedAt</span>
+<span id="cb19-44"><a href="#cb19-44"></a>  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)</span>
+<span id="cb19-45"><a href="#cb19-45"></a>  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)</span>
+<span id="cb19-46"><a href="#cb19-46"></a>}</span></code></pre></div>
+      <p><strong>第17行目</strong> 以降で「<strong>投稿記事テーブル
+      Post</strong>」「<strong>カテゴリテーブル
+      Category</strong>」「<strong>投稿記事とカテゴリを紐づける中間テーブル
+      PostCategory</strong>」の <u>3つのテーブルのスキーマ (モデル) を定義</u>
+      しています。この定義に基づき、Prisma によって DB にテーブルが作成され、また、<span
+      class="masked">それらのテーブルを操作するための「メソッド」</span> や
+      <strong>テーブルから取得される「データ型」</strong> が TypeScript
+      で利用できるようになります。</p>
+      <p><strong>投稿記事テーブル</strong> ( <strong>Post</strong> ) の定義の
+      <strong>第22行目</strong>
+      では、今後の展開の都合で「<strong>src/app/_types/CoverImage.ts</strong> で定義したような
+      <code>url</code>、<code>height</code>、<code>width</code> という属性を持った
+      <code>coverImage</code>」ではなく、<code>coverImageURL</code>
+      に変更している点に注意してください。</p>
+      <p><strong>schema.prisma</strong> の詳細 (記述方法)
+      については、ウェブ記事や生成AIを利用して概要だけ把握しておいてください。特に
+      <strong>第44行目</strong> と <strong>第45行目</strong>
+      では特徴的な設定がされているので注意してください。</p>
+      <div class="prompts">
+      <ul>
+      <li><p>TypeScript で Prisma を使用するにあたって、次のような <strong>schema.prisma</strong>
+      を受け取りました。「投稿記事テーブル」のスキーマ定義について、丁寧に解説してください。特にカラムの「型」や「制約」について説明してください。</p>
+      <p>～ schema.prisma の内容を貼付け ～</p></li>
+      <li><p>つづいて「カテゴリテーブル」について同様に解説してください。</p></li>
+      <li><p>つづいて「中間テーブル」について同様に解説してください。</p></li>
+      </ul>
+      </div>
+      <h2 data-number="3.10" id="データベースの作成と確認"><span
+      class="header-section-number">3.10</span> データベースの作成と確認</h2>
+      <p><strong>schema.prisma</strong> を編集・保存したら、次のコマンドを実行してください
+      (少し時間がかかります)。</p>
+      <div class="sourceCode" id="cb20"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> prisma db push</span></code></pre></div>
+      <p>正常終了すると「Your database is now in sync with your Prisma
+      schema.」のような応答があります。このコマンドにより、<strong>schema.prisma</strong> に基づいて
+      <strong>実際にデータベースが新規作成され</strong> (現在の設定の場合は <strong>dev.db</strong>
+      というファイルがプロジェクトフォルダのルートに新規作成され)、その DB のなかに
+      <strong>「3つのテーブル」が作成</strong> されます。</p>
+      <p>既にデータベースが存在する場合は
+      <code>The database is already in sync with the Prisma schema.</code> となります。</p>
+      <p>さらに、次のコマンドを実行してください。この操作により <strong>schema.prisma</strong>
+      に基づき、<strong>プロジェクトのなかで参照可能なメソッドや型情報</strong>などが
+      <strong>src/generated/prisma</strong> のなかに生成されます。</p>
+      <div class="sourceCode" id="cb21"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> prisma generate</span></code></pre></div>
+      <div class="note type-tips">
+      <p><strong>補足: 自動生成される「型」の参照</strong></p>
+      <p><code>npx prisma generate</code> を実行すると、プロジェクトのなかで
+      <strong>schema.prisma</strong> に記述したスキーマ (モデル)
+      に基づいて自動的に「型」が定義され、それを参照することができます。</p>
+      <p>例えば <code>import type { Category } from "@/generated/prisma/client";</code>
+      とすれば、以下のように <strong>カテゴリ</strong> の「型」を参照できるようになります。</p>
+      <figure>
+      <img src="figs/08/vscode_04.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      </div>
+      <p>つづいて、VSCode から、次のようにプロジェクトのルートに <strong>dev.db</strong>
+      (SQLiteのDBファイル) が作成されていることを確認してください。</p>
+      <figure>
+      <img src="figs/08/vscode_02.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>Prismaによって作成されたDBの内容は「<strong>Prisma
+      Studio</strong>」というツールを使って、ウェブブラウザから内容を確認することができます。Prisma
+      Studio は、VSCodeのターミナルから、以下のコマンドで起動することができます (デフォルトでは
+      51212番ポート で起動します)。</p>
+      <div class="sourceCode" id="cb22"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> prisma studio <span class="at">--url</span> <span class="st">&quot;file://./dev.db&quot;</span></span></code></pre></div>
+      <p>Prisma Studio のトップ画面の左パネルには、<strong>テーブル一覧</strong>
+      (<strong>モデル一覧</strong>)
+      が表示されます。いまは「投稿記事のテーブル」を確認したいので「<strong>Post</strong>」をクリックしてください。</p>
+      <figure>
+      <img src="figs/08/prisma_01.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>画面が切り替わり、下図のように「投稿記事テーブル (<code>Post</code>)」の「<strong>カラム
+      (列)
+      の構成</strong>」を確認することができます。現時点では、まだ投稿記事のレコードが1件も存在しませんが、レコード追加後は、その内容について確認・編集することもできます。</p>
+      <figure>
+      <img src="figs/08/prisma_02.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <ul>
+      <li>「<strong>Insert
+      row</strong>」のボタンを押下すると、この画面からレコードを追加することもできます
+      (いまは追加しないでください)。</li>
+      <li>レコードが存在するときは、その内容を編集することもできます。
+      <ul>
+      <li>Prisma Studio では <strong>スキーマの変更 (カラムの追加や削除、名前変更など)</strong>
+      はできません。スキーマを変更するためには <strong>schema.prisma</strong>
+      の編集が必要になります。</li>
+      </ul></li>
+      </ul>
+      <p>VSCode のターミナルで <code>Ctrl+C</code> を入力すると Prisma Studio
+      を終了することができます。一旦、Prisma Studio を終了しておいてください。</p>
+      <h3 data-number="3.10.1" id="定着確認-4"><span class="header-section-number">3.10.1</span>
+      定着確認</h3>
+      <ul>
+      <li>Prisma で、スキーマ定義を DB に反映するコマンドを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">npx prisma db push</span></li>
+      </ul></li>
+      <li>Prisma で、スキーマ定義に基づくメソッドや型情報を生成するコマンドを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">npx prisma generate</span></li>
+      </ul></li>
+      <li>Prisma Studio
+      の画面から、テーブルのカラム名や型を変更できる。この説明は「適切」か「不適切」か答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">不適切</span></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="3.11" id="dbの初期データ投入の準備-srclibprisma.ts-の新規作成"><span
+      class="header-section-number">3.11</span> DBの初期データ投入の準備 (src/lib/prisma.ts
+      の新規作成)</h2>
+      <p>Prisma を使って DB を操作するとき (たとえば、初期データを投入するとき)
+      は、<strong>PrismaClient
+      クラスからインスタンスを生成し、それを利用</strong>します。しかし、<u>DB 操作の処理毎に
+      PrismaClient のインスタンスを生成すると、DB
+      接続数が無駄に増えてリソースを圧迫するという問題</u> が生じます。</p>
+      <p>くわえて、Next.js の開発モード (<code>npm run dev</code> で起動)
+      では、<strong>ホットリロード</strong> (＝<span
+      class="masked">ファイルの変更を検知して自動的にアプリケーションを再実行する機能</span>)
+      のたびに PrismaClient が重複生成されて接続数が増えていくという問題があります。</p>
+      <p>そこで、<strong>アプリ全体で 1 つだけ PrismaClient インスタンスを共有する仕組み</strong>
+      が必要になります。以下の <strong>src/lib/prisma.ts</strong> は、そのための実装になります。</p>
+      <p>プロジェクトフォルダ内に <strong>src/lib/prisma.ts</strong>
+      というファイルを新規作成し、以下の内容を記述してください ( <strong>lib</strong>
+      フォルダも新規作成する必要があります)。</p>
+      <div class="sourceCode" id="cb23" data-caption="src/lib/prisma.ts"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb23-1"><a href="#cb23-1"></a><span class="im">import</span> { PrismaClient } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
+<span id="cb23-2"><a href="#cb23-2"></a><span class="im">import</span> { PrismaBetterSqlite3 } <span class="im">from</span> <span class="st">&quot;@prisma/adapter-better-sqlite3&quot;</span><span class="op">;</span></span>
+<span id="cb23-3"><a href="#cb23-3"></a></span>
+<span id="cb23-4"><a href="#cb23-4"></a><span class="kw">const</span> globalForPrisma <span class="op">=</span> <span class="bu">global</span> <span class="im">as</span> <span class="dt">unknown</span> <span class="im">as</span> {</span>
+<span id="cb23-5"><a href="#cb23-5"></a>  prisma<span class="op">:</span> PrismaClient<span class="op">;</span></span>
+<span id="cb23-6"><a href="#cb23-6"></a>}<span class="op">;</span></span>
+<span id="cb23-7"><a href="#cb23-7"></a></span>
+<span id="cb23-8"><a href="#cb23-8"></a><span class="kw">const</span> adapter <span class="op">=</span> <span class="kw">new</span> <span class="fu">PrismaBetterSqlite3</span>({</span>
+<span id="cb23-9"><a href="#cb23-9"></a>  url<span class="op">:</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DATABASE_URL</span> <span class="op">||</span> <span class="st">&quot;file:./dev.db&quot;</span><span class="op">,</span></span>
+<span id="cb23-10"><a href="#cb23-10"></a>})<span class="op">;</span></span>
+<span id="cb23-11"><a href="#cb23-11"></a></span>
+<span id="cb23-12"><a href="#cb23-12"></a><span class="im">export</span> <span class="kw">const</span> prisma <span class="op">=</span></span>
+<span id="cb23-13"><a href="#cb23-13"></a>  globalForPrisma<span class="op">.</span><span class="at">prisma</span> <span class="op">||</span></span>
+<span id="cb23-14"><a href="#cb23-14"></a>  <span class="kw">new</span> <span class="fu">PrismaClient</span>({</span>
+<span id="cb23-15"><a href="#cb23-15"></a>    adapter<span class="op">,</span></span>
+<span id="cb23-16"><a href="#cb23-16"></a>  })<span class="op">;</span></span>
+<span id="cb23-17"><a href="#cb23-17"></a></span>
+<span id="cb23-18"><a href="#cb23-18"></a><span class="cf">if</span> (<span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">NODE_ENV</span> <span class="op">!==</span> <span class="st">&quot;production&quot;</span>) {</span>
+<span id="cb23-19"><a href="#cb23-19"></a>  globalForPrisma<span class="op">.</span><span class="at">prisma</span> <span class="op">=</span> prisma<span class="op">;</span></span>
+<span id="cb23-20"><a href="#cb23-20"></a>}</span></code></pre></div>
+      <p>保存操作も忘れずに実行してください。</p>
+      <h2 data-number="3.12" id="dbの初期データの作成"><span
+      class="header-section-number">3.12</span> DBの初期データの作成</h2>
+      <p>Prisma Studio
+      の画面から1件ずつ手作業でレコードを追加することも可能ですが、ここでは<strong>プログラムを使って初期データを生成して、それを
+      DB
+      に挿入していきます</strong>。なお、データベースの初期データを作成して投入する作業を「<strong>シーディング
+      (seeding)</strong>」といい、その際に使用する初期データを「<strong>シードデータ (Seed
+      Data)</strong>」と呼びます。</p>
+      <p><strong>prisma</strong> フォルダのなかに <strong>seed.ts</strong>
+      というファイルを新規作成して・・・</p>
+      <figure>
+      <img src="figs/08/vscode_03.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>以下のコード (シーディングのためのTypeScriptプログラム) を貼付け、保存してください。</p>
+      <div class="sourceCode" id="cb24" data-caption="prisma/seed.ts"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb24-1"><a href="#cb24-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb24-2"><a href="#cb24-2"></a></span>
+<span id="cb24-3"><a href="#cb24-3"></a><span class="kw">const</span> main <span class="op">=</span> <span class="kw">async</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb24-4"><a href="#cb24-4"></a>  <span class="co">// 各テーブルから既存の全レコードを削除</span></span>
+<span id="cb24-5"><a href="#cb24-5"></a>  <span class="cf">await</span> prisma<span class="op">.</span><span class="at">postCategory</span><span class="op">?.</span><span class="fu">deleteMany</span>()<span class="op">;</span></span>
+<span id="cb24-6"><a href="#cb24-6"></a>  <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">?.</span><span class="fu">deleteMany</span>()<span class="op">;</span></span>
+<span id="cb24-7"><a href="#cb24-7"></a>  <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">?.</span><span class="fu">deleteMany</span>()<span class="op">;</span></span>
+<span id="cb24-8"><a href="#cb24-8"></a></span>
+<span id="cb24-9"><a href="#cb24-9"></a>  <span class="co">// カテゴリデータの作成 (テーブルに対するレコードの挿入)</span></span>
+<span id="cb24-10"><a href="#cb24-10"></a>  <span class="kw">const</span> c1 <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">create</span>({ data<span class="op">:</span> { name<span class="op">:</span> <span class="st">&quot;カテゴリ1&quot;</span> } })<span class="op">;</span></span>
+<span id="cb24-11"><a href="#cb24-11"></a>  <span class="kw">const</span> c2 <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">create</span>({ data<span class="op">:</span> { name<span class="op">:</span> <span class="st">&quot;カテゴリ2&quot;</span> } })<span class="op">;</span></span>
+<span id="cb24-12"><a href="#cb24-12"></a>  <span class="kw">const</span> c3 <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">create</span>({ data<span class="op">:</span> { name<span class="op">:</span> <span class="st">&quot;カテゴリ3&quot;</span> } })<span class="op">;</span></span>
+<span id="cb24-13"><a href="#cb24-13"></a></span>
+<span id="cb24-14"><a href="#cb24-14"></a>  <span class="co">// 投稿記事データの作成  (テーブルに対するレコードの挿入)</span></span>
+<span id="cb24-15"><a href="#cb24-15"></a>  <span class="kw">const</span> p1 <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">create</span>({</span>
+<span id="cb24-16"><a href="#cb24-16"></a>    data<span class="op">:</span> {</span>
+<span id="cb24-17"><a href="#cb24-17"></a>      title<span class="op">:</span> <span class="st">&quot;投稿1&quot;</span><span class="op">,</span></span>
+<span id="cb24-18"><a href="#cb24-18"></a>      content<span class="op">:</span> <span class="st">&quot;投稿1の本文。&lt;br/&gt;投稿1の本文。投稿1の本文。&quot;</span><span class="op">,</span></span>
+<span id="cb24-19"><a href="#cb24-19"></a>      coverImageURL<span class="op">:</span></span>
+<span id="cb24-20"><a href="#cb24-20"></a>        <span class="st">&quot;https://w1980.blob.core.windows.net/pg3/cover-img-red.jpg&quot;</span><span class="op">,</span></span>
+<span id="cb24-21"><a href="#cb24-21"></a>      categories<span class="op">:</span> {</span>
+<span id="cb24-22"><a href="#cb24-22"></a>        create<span class="op">:</span> [{ categoryId<span class="op">:</span> c1<span class="op">.</span><span class="at">id</span> }<span class="op">,</span> { categoryId<span class="op">:</span> c2<span class="op">.</span><span class="at">id</span> }]<span class="op">,</span> <span class="co">// ◀◀ 注目</span></span>
+<span id="cb24-23"><a href="#cb24-23"></a>      }<span class="op">,</span></span>
+<span id="cb24-24"><a href="#cb24-24"></a>    }<span class="op">,</span></span>
+<span id="cb24-25"><a href="#cb24-25"></a>  })<span class="op">;</span></span>
+<span id="cb24-26"><a href="#cb24-26"></a></span>
+<span id="cb24-27"><a href="#cb24-27"></a>  <span class="kw">const</span> p2 <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">create</span>({</span>
+<span id="cb24-28"><a href="#cb24-28"></a>    data<span class="op">:</span> {</span>
+<span id="cb24-29"><a href="#cb24-29"></a>      title<span class="op">:</span> <span class="st">&quot;投稿2&quot;</span><span class="op">,</span></span>
+<span id="cb24-30"><a href="#cb24-30"></a>      content<span class="op">:</span> <span class="st">&quot;投稿2の本文。&lt;br/&gt;投稿2の本文。投稿2の本文。&quot;</span><span class="op">,</span></span>
+<span id="cb24-31"><a href="#cb24-31"></a>      coverImageURL<span class="op">:</span></span>
+<span id="cb24-32"><a href="#cb24-32"></a>        <span class="st">&quot;https://w1980.blob.core.windows.net/pg3/cover-img-green.jpg&quot;</span><span class="op">,</span></span>
+<span id="cb24-33"><a href="#cb24-33"></a>      categories<span class="op">:</span> {</span>
+<span id="cb24-34"><a href="#cb24-34"></a>        create<span class="op">:</span> [{ categoryId<span class="op">:</span> c2<span class="op">.</span><span class="at">id</span> }<span class="op">,</span> { categoryId<span class="op">:</span> c3<span class="op">.</span><span class="at">id</span> }]<span class="op">,</span> <span class="co">// ◀◀ 注目</span></span>
+<span id="cb24-35"><a href="#cb24-35"></a>      }<span class="op">,</span></span>
+<span id="cb24-36"><a href="#cb24-36"></a>    }<span class="op">,</span></span>
+<span id="cb24-37"><a href="#cb24-37"></a>  })<span class="op">;</span></span>
+<span id="cb24-38"><a href="#cb24-38"></a></span>
+<span id="cb24-39"><a href="#cb24-39"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>(p1<span class="op">,</span> <span class="kw">null</span><span class="op">,</span> <span class="dv">2</span>))<span class="op">;</span></span>
+<span id="cb24-40"><a href="#cb24-40"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>(p2<span class="op">,</span> <span class="kw">null</span><span class="op">,</span> <span class="dv">2</span>))<span class="op">;</span></span>
+<span id="cb24-41"><a href="#cb24-41"></a>}<span class="op">;</span></span>
+<span id="cb24-42"><a href="#cb24-42"></a></span>
+<span id="cb24-43"><a href="#cb24-43"></a><span class="fu">main</span>()</span>
+<span id="cb24-44"><a href="#cb24-44"></a>  <span class="op">.</span><span class="fu">catch</span>((e) <span class="kw">=&gt;</span> {</span>
+<span id="cb24-45"><a href="#cb24-45"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(e)<span class="op">;</span></span>
+<span id="cb24-46"><a href="#cb24-46"></a>    <span class="bu">process</span><span class="op">.</span><span class="fu">exit</span>(<span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb24-47"><a href="#cb24-47"></a>  })</span>
+<span id="cb24-48"><a href="#cb24-48"></a>  <span class="op">.</span><span class="fu">finally</span>(<span class="kw">async</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb24-49"><a href="#cb24-49"></a>    <span class="cf">await</span> prisma<span class="op">.</span><span class="fu">$disconnect</span>()<span class="op">;</span></span>
+<span id="cb24-50"><a href="#cb24-50"></a>  })<span class="op">;</span></span></code></pre></div>
+      <p>上記のプログラム ( <strong>prisma/seed.ts</strong> ) は、Next.js
+      からは切り離された<strong>独立したプログラム</strong>になります。</p>
+      <ul>
+      <li><strong>第10行目</strong> ～ <strong>第12行目</strong> : 「カテゴリテーブル」に <span
+      class="masked">3件分</span> のレコードを追加しています。
+      <ul>
+      <li><a href="lecture08.html#schema.prisma-の編集">先ほど編集</a> した
+      <strong>schema.prisma</strong> の <strong>第30行目</strong>～<strong>第34行目</strong>
+      で定義している <code>id</code> や
+      <code>createdAt</code>、<code>updatedAt</code>、<code>posts</code> については
+      <strong>明示的に値を与えていないこと</strong> に注意してください。</li>
+      <li>詳しいことは省略しますが、<code>id</code> には <code>@default(uuid())</code> 設定により
+      UUIDv4 が自動代入され、<code>createdAt</code> には <code>@default(now())</code>
+      設定により現在時刻が自動代入されます。</li>
+      </ul></li>
+      <li><strong>第15行目</strong> ～ <strong>第37行目</strong> : 「投稿記事テーブル」に <span
+      class="masked">2件分</span> のレコードを追加しています。
+      <ul>
+      <li>投稿記事のカテゴリの設定 (<strong>第22行目</strong>と<strong>第34行目</strong>)
+      では、<code>c1.id</code> や <code>c2.id</code>
+      のように、<strong>カテゴリテーブルにレコードを追加したときの戻り値</strong>
+      (<code>c1</code>、<code>c2</code>、<code>c3</code>)
+      からIDを参照して行なっている点に注意してください。</li>
+      </ul></li>
+      <li>中間テーブルに対しては <span class="masked">明示的にレコードを追加していないこと</span>
+      を確認してください。</li>
+      <li>DBに対する操作 (<code>deleteMany</code> や <code>create</code>) は、すべて PrismaClient
+      (＝<strong>第01行目</strong> でインポートした PrismaClient のインスタンス
+      <strong>prisma</strong> ) を通じて行なっていることを確認してください。
+      <ul>
+      <li>「クラス」や「インスタンス」については、昨年度の <a
+      href="https://takeshiwada1980.github.io/Programming1-2024/lecture23.html#オブジェクト指向プログラミング-超々入門">プログラミング1の講義資料</a>
+      を参照してください。</li>
+      </ul></li>
+      </ul>
+      <h3 data-number="3.12.1" id="シーディングコマンドの実行と結果の確認"><span
+      class="header-section-number">3.12.1</span> シーディングコマンドの実行と結果の確認</h3>
+      <p>VSCodeのターミナルから次のコマンドを打ち込んで、<strong>シーディング</strong>
+      (<strong>DBの初期データの生成</strong>) を実行してください。</p>
+      <div class="sourceCode" id="cb25"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> prisma db seed</span></code></pre></div>
+      <p>なお、<strong>seed.ts</strong> の <strong>第39行目</strong> と <strong>第40行目</strong>
+      では、生成した投稿記事の内容を <code>console.log()</code>
+      でログ出力していますが、このログは以下のように (ウェブブラウザの開発者ツールではなく)
+      <strong>VSCode のターミナルに出力</strong>されることに注意してください。</p>
+      <figure>
+      <img src="figs/08/vscode_06.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>次に、Prisma Studio を起動 ( <code>npx prisma studio --url "file://./dev.db"</code>
+      コマンドを実行) して、DB の各テーブルにレコードが追加されていることを確認してください。</p>
+      <figure>
+      <img src="figs/08/prisma_03.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>Prisma Studio では、日時が <span class="masked">ISO8601形式</span>
+      で表示されることを確認してください。末尾の <code>+00:00</code> は
+      <strong>UTC（協定世界時）</strong> を表すことに注意してください。</p>
+      <figure>
+      <img src="figs/08/prisma_04.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p><strong>prisma/seed.ts</strong> では、中間テーブル ( <code>PostCategory</code> ) に対して
+      <u>レコードを追加する文を記述していませんが、実際には (以下のように)
+      当該テーブルに適切なレコードが追加されていること</u> に注意してください。</p>
+      <figure>
+      <img src="figs/08/prisma_05.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>このような中間テーブルに対するレコードの挿入なども Prisma が提供する ORM
+      の機能となります。</p>
+      <p>以上のように、Prisma Client を利用することで、<strong>SQL文を記述せずに、TypeScript
+      プログラムから DB に対しての CRUD操作</strong> (Create、Read、Update、Delete)
+      が可能になります。</p>
+      <h3 data-number="3.12.2" id="定着確認-5"><span class="header-section-number">3.12.2</span>
+      定着確認</h3>
+      <ul>
+      <li>データベースに初期データを投入する作業を何というか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">シーディング (seeding)</span></li>
+      </ul></li>
+      <li>Prisma で、設定済みのシードプログラムを実行するコマンドを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">npx prisma db seed</span></li>
+      </ul></li>
+      </ul>
+      <h3 data-number="3.12.3" id="演習-15分"><span class="header-section-number">3.12.3</span> 演習
+      (<i class="fa-solid fa-stopwatch"></i>15分)</h3>
+      <ul>
+      <li><p>初期データとして「<strong>カテゴリ4</strong>」を追加するように <strong>seed.ts</strong>
+      を編集し、その後、<code>npx prisma db seed</code> を再実行してください。そして、Prisma Studio
+      から「<strong>カテゴリ4</strong>」が追加されていることを確認してください。</p></li>
+      <li><p>初期データとして「<strong>投稿3</strong>」を追加するように <strong>seed.ts</strong>
+      を編集し、実行結果を確認してください。「<strong>投稿3</strong>」には「<strong>カテゴリ1</strong>」「<strong>カテゴリ3</strong>」「<strong>カテゴリ4</strong>」を設定してください。</p></li>
+      <li><p>初期データとして「<strong>投稿4</strong>」を追加するように <strong>seed.ts</strong>
+      を編集し、実行結果を確認してください。「<strong>投稿4</strong>」には、<strong>いずれのカテゴリも設定しない</strong>ようにしてください。</p></li>
+      </ul>
+      <p>どうしても実装できないときは <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/blob/main/docs/codes/08/code01.ts">こちら<i class="fa-solid fa-person-chalkboard"></i></a>
+      を参照してください。</p>
+      <h2 data-number="3.13" id="スキーマに変更を加えたときは"><span
+      class="header-section-number">3.13</span> スキーマに変更を加えたときは…</h2>
+      <p>テーブルに <u>新しくカラムを追加</u> したり、<u>カラムの名前を変更</u> するなどの
+      <strong>スキーマの定義に関わる変更</strong> を <strong>schema.prisma</strong>
+      に行ったときは、以下の手続きが必要になります。これらを実行すると <span
+      class="masked">DBのすべての レコード と テーブル が完全消去される</span>
+      ので注意してください。</p>
+      <ol type="1">
+      <li>ターミナルで <code>npm run dev</code> や Prisma Studio を実行しているときは停止する。</li>
+      <li>プロジェクトルートの <strong>dev.db</strong> を削除する。</li>
+      <li>ターミナルから <code>npx prisma db push</code> を実行する。</li>
+      <li>ターミナルから <code>npx prisma generate</code> を実行する。
+      <ul>
+      <li>この処理によって「型」の情報が更新されるので、それが確実に反映されるように <a
+      href="lecture03.html#vscodeの再読み込み">VSCodeの再読み込み</a> を (念のために)
+      実行する。</li>
+      </ul></li>
+      <li>ターミナルから <code>npx prisma db seed</code> を実行する。</li>
+      </ol>
+      <p>なお、<code>prisma migrate</code> というコマンドを使用すれば <span
+      class="masked">既存のデータを保持したままスキーマの変更を適用することも可能</span>
+      ですが、開発の初期段階 (消えて困るようなデータが DB に格納されていない状態)
+      では上記の手続きの方が確実です。</p>
+      <p><code>prisma migrate</code> の使い方については <a
+      href="https://www.prisma.io/docs/orm/prisma-migrate/getting-started">公式リファレンス</a>
+      や生成AIなどで調べてください。</p>
+      <p>以上で、バックエンドで DB
+      を機能させるための準備が完了しました。なお、ここでは、一時的に「SQLite」を使用しますが、最終的には
+      <a href="https://supabase.com/">Supabase</a>
+      というクラウドサービスの「<strong>PostgreSQL</strong>」に切り替えていきます。</p>
+      <h1 data-number="4" id="バックエンド-ウェブapi-の実装"><span
+      class="header-section-number">4</span> バックエンド (ウェブAPI) の実装</h1>
+      <p>ここからは、Next.js
+      を使って、ブログアプリ関連の「<strong>ウェブAPI</strong>」の機能を実装していきます。つまり、前回講義で取り上げた「<a
+      href="lecture07.html#郵便番号検索-api-の組込み">郵便番号検索API</a>」や「<a
+      href="lecture07.html#apiの利用テスト">microCMS</a>」のように、特定のエンドポイント (URL)
+      にHTTPリクエストを送ると、<span class="masked">JSONフォーマットでデータが取得できる</span>
+      ような機能を Next.js の枠組みで実装していきます。</p>
+      <p>例えば <code>http://localhost:3000/api/categories</code> というエンドポイントに
+      <strong>HTTPリクエスト (GET)</strong> を送ると、以下のような <strong>HTTP レスポンス</strong>
+      (主にJSONデータ) が取得できるような機能を Next.js で実装していきます。</p>
+      <!-- 図更新待ち: app_01.png。再撮影: 演習でカテゴリ4まで追加した後、開発サーバの /api/categories を Chrome で開き、プリティ プリントを有効にする。id・name・createdAt・updatedAt を持つカテゴリ4件が新しい順に返る画面を写す。同じ図を参照する2箇所で共用する。 -->
+      <figure>
+      <img src="figs/08/app_01.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <h2 data-number="4.1" id="apiの設計"><span class="header-section-number">4.1</span>
+      APIの設計</h2>
+      <p>カテゴリに関して次のようにCRUD操作に対応する4個のウェブAPIを実装していきます。カテゴリの新規作成・変更・削除に関係するAPIについては
+      <span class="masked">管理者としてログインしているときだけ利用可能な </span>
+      ようにしていきます。</p>
+      <table>
+      <thead>
+      <tr>
+      <th>エンドポイント</th>
+      <th>HTTP<br>Method</th>
+      <th>処理</th>
+      <th>管理者<br>権限</th>
+      <th>リクエスト<br>ボディ</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>/api/categories</td>
+      <td>GET</td>
+      <td>カテゴリの一覧を取得する</td>
+      <td></td>
+      <td></td>
+      </tr>
+      <tr>
+      <td>/api/admin/categories</td>
+      <td>POST</td>
+      <td>カテゴリを追加する</td>
+      <td>必要</td>
+      <td>必要</td>
+      </tr>
+      <tr>
+      <td>/api/admin/categories/[id]</td>
+      <td>PUT</td>
+      <td>カテゴリの名前を変更する</td>
+      <td>必要</td>
+      <td>必要</td>
+      </tr>
+      <tr>
+      <td>/api/admin/categories/[id]</td>
+      <td>DELETE</td>
+      <td>カテゴリを削除する</td>
+      <td>必要</td>
+      <td></td>
+      </tr>
+      </tbody>
+      </table>
+      <p>ただし、管理者だけが利用できるように制限する処理は
+      <strong>ログイン機能を実装してから追加</strong>
+      します。<u>今回講義のなかでは、誰でも利用可能なAPIとして実装</u> します。</p>
+      <p>なお、ここでは「カテゴリ」のCRUD操作について解説しますが、次回以降、(宿題で)
+      <strong>投稿記事に関するCRUD操作を各自で実装してもらう予定なので</strong>、しっかりと理解しながら読み進めるようにしてください。</p>
+      <h2 data-number="4.2" id="カテゴリの一覧を取得するウェブapiの実装"><span
+      class="header-section-number">4.2</span> カテゴリの一覧を取得するウェブAPIの実装</h2>
+      <p>Next.js (App Router) では <strong>src/app/api</strong> の配下に <strong>route.ts</strong>
+      (≠<strong>page.tsx</strong>)
+      という名前のファイルを配置することで、<strong>ウェブAPIのエンドポイントを作成</strong>
+      することができます。</p>
+      <p>例えば、以下のように <strong>src/app/api/categories/route.ts</strong>
+      というファイルを作成して、そこに <code>GET</code> 関数を定義すると <span
+      class="masked">http://localhost:3000/api/categories</span>
+      というURLで利用可能なエンドポイントが作成できます（<strong>GET Method</strong> の
+      HTTPリクエストを受付けて処理できるようになります）。</p>
+      <pre><code>📂 src/
+└─ 📂 app/
+    └─ 📂 api/
+        └─ 📂 categories/
+            └─ route.ts</code></pre>
+      <p>上記のようにフォルダとファイル (<strong>route.ts</strong>)
+      を作成して、以下の内容を貼付けて保存してください。</p>
+      <div class="sourceCode" id="cb27"
+      data-caption="src/app/api/categories/route.ts (HTTP GET Request によるカテゴリの一覧取得)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb27-1"><a href="#cb27-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb27-2"><a href="#cb27-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb27-3"><a href="#cb27-3"></a></span>
+<span id="cb27-4"><a href="#cb27-4"></a><span class="co">// [GET] /api/categories カテゴリ一覧の取得</span></span>
+<span id="cb27-5"><a href="#cb27-5"></a><span class="im">export</span> <span class="kw">const</span> GET <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
+<span id="cb27-6"><a href="#cb27-6"></a>  <span class="cf">try</span> {</span>
+<span id="cb27-7"><a href="#cb27-7"></a>    <span class="kw">const</span> categories <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb27-8"><a href="#cb27-8"></a>      orderBy<span class="op">:</span> {</span>
+<span id="cb27-9"><a href="#cb27-9"></a>        createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span> <span class="co">// 降順 (新しい順)</span></span>
+<span id="cb27-10"><a href="#cb27-10"></a>      }<span class="op">,</span></span>
+<span id="cb27-11"><a href="#cb27-11"></a>    })<span class="op">;</span></span>
+<span id="cb27-12"><a href="#cb27-12"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(categories)<span class="op">;</span></span>
+<span id="cb27-13"><a href="#cb27-13"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb27-14"><a href="#cb27-14"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb27-15"><a href="#cb27-15"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb27-16"><a href="#cb27-16"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの取得に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb27-17"><a href="#cb27-17"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span> <span class="co">// 500: Internal Server Error</span></span>
+<span id="cb27-18"><a href="#cb27-18"></a>    )<span class="op">;</span></span>
+<span id="cb27-19"><a href="#cb27-19"></a>  }</span>
+<span id="cb27-20"><a href="#cb27-20"></a>}<span class="op">;</span></span></code></pre></div>
+      <p>まずは、開発モード (<code>npm run dev</code>) でアプリを立ち上げて <a
+      href="http://localhost:3000/api/categories">http://localhost:3000/api/categories</a>
+      にアクセスして、以下のように <span class="masked">「カテゴリの一覧」が
+      JSON形式で得られること</span> を確認してください。</p>
+      <p>なお、Chromeでは、画面上部の「<strong>プリティ
+      プリント</strong>」にチェックを入れないと下図のように整形表示されないので注意してください。</p>
+      <figure>
+      <img src="figs/08/app_01.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>以下、<strong>route.ts</strong> のコードを解説していきます。</p>
+      <p>まず、<strong>第01行目</strong>では、前のセクションで作成した
+      <strong>src/lib/prisma.ts</strong> のなかで定義した <strong>PrismaClient</strong> (＝O/R
+      Mapper) のインスタンスである <strong>prisma</strong> をインポートしています。基本的には、この
+      <strong>prisma</strong> を通じて DB とデータのやりとりをします。</p>
+      <p><strong>第07行目</strong> から <strong>第11行目</strong> では、DB のカテゴリテーブルから
+      <strong>レコード全件</strong> を取得して、定数 <code>categories</code>
+      に格納しています。ここでは、<strong>第01行目</strong> でインポートした <strong>prisma</strong>
+      が持つ <code>findMany</code>
+      というメソッドを使っていますが、このメソッドは「<strong>非同期メソッド</strong>」なので、<span
+      class="masked"><code>await</code> が必要になること</span>
+      に注意してください。ここでは、<code>findMany</code> に対して引数で「<code>createdAt</code>
+      属性に基づいて<strong>降順にソート</strong>」するようにも指示しています。戻り値を代入している
+      <code>categories</code> ですが、下図のようにエディタ上でマウスカーソルを重ねると
+      <strong>オブジェクトの「配列」</strong> になっていることが確認できます。</p>
+      <figure>
+      <img src="figs/08/vscode_07.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>このように <strong>第07行目</strong> の <code>categories</code> の型は TypeScript
+      により「<strong>型推論</strong>」されますが、もし<strong>明示的に「型」を指定したい場合</strong>は、ファイルの冒頭に
+      <code>import { Category } from "@/generated/prisma/client";</code> を追加したうえで
+      <code>const categories: Category[] = ...</code> のようにします (次の図を参照)。<br />
+      </p>
+      <figure>
+      <img src="figs/08/vscode_08.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p><strong>第05行目</strong>では、アロー関数形式で <code>GET</code>
+      という関数を定義して処理を記述していますが、ここでの <strong>名前の設定</strong>
+      は非常に重要です。<code>GET</code> という関数名を付けることで「<strong>HTTP GET
+      リクエスト</strong>」を受付けるようになります。これを <code>Get</code> や
+      <code>get</code>、<code>GetCategories</code>
+      などに変更すると<strong>機能しなくなるので注意</strong>してください。</p>
+      <div class="sourceCode" id="cb28" data-caption="src/app/api/categories/route.ts (抜粋)"
+      data-startFrom="5"><pre class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript" style="counter-reset: source-line 4;"><span id="cb28-5"><a href="#cb28-5"></a><span class="im">export</span> <span class="kw">const</span> GET <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span></code></pre></div>
+      <p>GET 以外の HTTP Method (POST、PUT、DELETE)
+      を受け付けるウェブAPIを実装するときは、そのメソッドにあわせて関数名を設定する必要があります。HTTP
+      Method の概要が分からないときは、生成AIを使って概要を把握しておいてください。</p>
+      <p><strong>route.ts</strong> のなかに記述する GET / POST / PUT / DELETE 関数は、基本的に
+      <code>NextRequest</code> を引数にして「<strong>HTTP
+      Request</strong>」の情報を読み取り、<code>NextResponse</code> で「<strong>HTTP
+      Response</strong>」を生成するように構成します。</p>
+      <div class="prompts">
+      <ul>
+      <li>Next.js (App Router) でウェブAPIを実装しようとしています。そのための前提知識として HTTP
+      Method について解説してください。</li>
+      </ul>
+      </div>
+      <h3 data-number="4.2.1" id="定着確認-6"><span class="header-section-number">4.2.1</span>
+      定着確認</h3>
+      <ul>
+      <li>Next.js (App Router) でウェブ API
+      の処理を記述するファイル名は「route.ts」と「page.tsx」のどちらか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">route.ts</span></li>
+      </ul></li>
+      <li>Prisma の findMany メソッドの実行結果を取得する際に、組み合わせて使うキーワードを答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">await</span></li>
+      </ul></li>
+      <li>CRUD操作に対応する4つの HTTP Method を答えよ。
+      <ul>
+      <li>答え: <span class="masked">POST、GET、PUT、DELETE</span></li>
+      </ul></li>
+      <li>新しいリソースを作成するために使用される HTTP Method を答えよ。
+      <ul>
+      <li>答え: <span class="masked">POST</span></li>
+      </ul></li>
+      <li>既存のリソースを更新するために使用される HTTP Method を答えよ。
+      <ul>
+      <li>答え: <span class="masked">PUT</span></li>
+      </ul></li>
+      <li>リソースを取得するために使用される HTTP Method を答えよ。
+      <ul>
+      <li>答え: <span class="masked">GET</span></li>
+      </ul></li>
+      <li>リソースを削除するために使用される HTTP Method を答えよ。
+      <ul>
+      <li>答え: <span class="masked">DELETE</span></li>
+      </ul></li>
+      </ul>
+      <p>HTTPに関する文脈において「<strong>リソース</strong>」とは <span
+      class="masked">URLでアクセス可能なデータや情報、ファイル</span> を指します。</p>
+      <h2 data-number="4.3" id="httpyac-を使ったapiのテスト"><span
+      class="header-section-number">4.3</span> httpYac を使ったAPIのテスト</h2>
+      <p><a href="lecture07.html#apiの利用テスト">前回講義</a> のなかで導入した
+      <strong>httpYac</strong> (VSCodeの拡張機能) を使って、前のセクションで実装した
+      APIのエンドポイント <code>/api/categories</code> のテスト (動作検証)
+      を行ないます。予め開発モードでアプリを起動 (<code>npm run dev</code>) しておいてください。</p>
+      <p><strong>devtools/httpyac/LocalApi.http</strong> というファイルを新規作成して、以下のように
+      HTTP Method として「<strong>GET</strong>」により、エンドポイント
+      <code>http://localhost:3000/api/categories</code>
+      にリクエストを送るためのコードを記述してください。</p>
+      <div class="sourceCode" id="cb29" data-caption="devtools/httpyac/LocalApi.http"><pre
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb29-1"><a href="#cb29-1"></a># [Ctrl]+[Alt]+[R] で各セクションを実行</span>
+<span id="cb29-2"><a href="#cb29-2"></a></span>
+<span id="cb29-3"><a href="#cb29-3"></a>### カテゴリ一覧の取得</span>
+<span id="cb29-4"><a href="#cb29-4"></a>GET http://localhost:3000/api/categories</span></code></pre></div>
+      <p>つづいて、当該セクションをアクティブにして <code>[Ctrl]+[Alt]+[R]</code>
+      を押下するか、<strong>send</strong> を押下してリクエストを実行してください。</p>
+      <figure>
+      <img src="figs/08/httpYac-01.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>成功すると、次のような応答が返ってきます (あらかじめ <code>npm run dev</code>
+      で開発モードでアプリを起動しておく必要があります)。</p>
+      <figure>
+      <img src="figs/08/httpYac-02.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>レスポンスでは、<strong>ステータスコード</strong> (上記の「<strong>200 -
+      OK</strong>」の箇所)
+      が重要となります。基本的には200番台が「<strong>成功</strong>」、その他、400番台、500番台が「<strong>失敗</strong>」を表します。知能情報実験実習2の後期のテーマ
+      (サーバ構築基礎実習)
+      のなかでもステータスコードについて習っていると思います。概要を把握しておいてください。</p>
+      <div class="prompts">
+      <ul>
+      <li>HTTPレスポンスのステータスコードについて、主要なものを解説してください。</li>
+      </ul>
+      </div>
+      <h3 data-number="4.3.1" id="定着確認-7"><span class="header-section-number">4.3.1</span>
+      定着確認</h3>
+      <ul>
+      <li>HTTPレスポンスのステータス「OK」を表わす番号を答えよ。
+      <ul>
+      <li>答え: <span class="masked">200</span></li>
+      </ul></li>
+      <li>HTTPレスポンスのステータス「Unauthorized」を表わす番号を答えよ。
+      <ul>
+      <li>答え: <span class="masked">401</span></li>
+      </ul></li>
+      <li>HTTPレスポンスのステータス「Bad Request」を表わす番号を答えよ。
+      <ul>
+      <li>答え: <span class="masked">400</span></li>
+      </ul></li>
+      <li>HTTPレスポンスのステータス「Internal Server Error」を表わす番号を答えよ。
+      <ul>
+      <li>答え: <span class="masked">500</span></li>
+      </ul></li>
+      <li>HTTPレスポンスのステータス「Method Not Allowed」を表わす番号を答えよ。
+      <ul>
+      <li>答え: <span class="masked">405</span></li>
+      </ul></li>
+      </ul>
+      <h3 data-number="4.3.2" id="演習-5分"><span class="header-section-number">4.3.2</span> 演習
+      (<i class="fa-solid fa-stopwatch"></i>5分)</h3>
+      <p>バックエンドで処理される <strong>route.ts</strong> のなかに <code>console.log()</code>
+      を記述すると、そのログが <strong>VSCodeのターミナル</strong>
+      に出力されることを確認してください。</p>
+      <div class="note type-tips">
+      <p>VSCode の補完機能により、意図せずに <code>import console from "inspector"</code>
+      などがファイルに追加されていることがあります。それらがインポートされていると
+      <code>console.log()</code> を実行しても
+      <strong>VSCodeのターミナルにログが出力されないこと</strong>
+      があるので注意してください。console に関して見慣れないインポートがあれば削除してください。</p>
+      </div>
+      <h3 data-number="4.3.3" id="演習-10分"><span class="header-section-number">4.3.3</span> 演習
+      (<i class="fa-solid fa-stopwatch"></i>10分)</h3>
+      <p>PrismaClient の各種メソッドのうち、<code>findMany</code>
+      のようにDBとデータのやりとりをするメソッドは基本的に「<strong>非同期処理</strong>」になっています。非同期メソッドは
+      <code>await</code> と組み合わせないと期待する動作をしません
+      (<code>await</code>の付け忘れは、初心者がハマるポイントです)。</p>
+      <ul>
+      <li><strong>同期処理</strong>と<strong>非同期処理</strong> (＝ <code>await</code> と
+      <code>async</code> の基本的な使用法) については <a
+      href="lecture07.html#同期処理と非同期処理">前回講義</a>
+      で学習済みです。理解に不安がある人は復習しておいてください。</li>
+      </ul>
+      <p>以下のコードのように <code>findMany</code> メソッドに <code>await</code>
+      を付け忘れると、どのようになるか (＝コンパイルエラーになるのか、ランタイムエラー
+      (実行時エラー) になるのか、エラーが発生しないのか) を実際に確認してみてください。</p>
+      <div class="sourceCode" id="cb30"
+      data-caption="api/categories/route.ts (awaitを付け忘れ)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb30-1"><a href="#cb30-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb30-2"><a href="#cb30-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb30-3"><a href="#cb30-3"></a></span>
+<span id="cb30-4"><a href="#cb30-4"></a><span class="co">// [GET] /api/categories カテゴリ一覧の取得</span></span>
+<span id="cb30-5"><a href="#cb30-5"></a><span class="im">export</span> <span class="kw">const</span> GET <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
+<span id="cb30-6"><a href="#cb30-6"></a>  <span class="cf">try</span> {</span>
+<span id="cb30-7"><a href="#cb30-7"></a>    <span class="kw">const</span> categories <span class="op">=</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({ <span class="co">// ◀ 意図的にawait忘れ</span></span>
+<span id="cb30-8"><a href="#cb30-8"></a>      orderBy<span class="op">:</span> {</span>
+<span id="cb30-9"><a href="#cb30-9"></a>        createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
+<span id="cb30-10"><a href="#cb30-10"></a>      }<span class="op">,</span></span>
+<span id="cb30-11"><a href="#cb30-11"></a>    })<span class="op">;</span></span>
+<span id="cb30-12"><a href="#cb30-12"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(categories)<span class="op">;</span></span>
+<span id="cb30-13"><a href="#cb30-13"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb30-14"><a href="#cb30-14"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb30-15"><a href="#cb30-15"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb30-16"><a href="#cb30-16"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの取得に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb30-17"><a href="#cb30-17"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
+<span id="cb30-18"><a href="#cb30-18"></a>    )<span class="op">;</span></span>
+<span id="cb30-19"><a href="#cb30-19"></a>  }</span>
+<span id="cb30-20"><a href="#cb30-20"></a>}<span class="op">;</span></span></code></pre></div>
+      <p>コンパイルエラーも、実行時エラーも発生せず、<strong>原因を見つけづらいバグ</strong>が生じること
+      (=<span class="masked">ステータスコードは200でも、レスポンスはカテゴリの配列にならない</span>)
+      に注意してください。</p>
+      <p>一方で、次のように <code>categories</code> に
+      <strong>明示的に型を与えると</strong>、<code>await</code> を忘れているときに
+      <strong>コンパイルエラーが発生して注意喚起してくれること</strong>
+      (問題箇所が把握しやすいこと、問題を早期発見できること) を確認してください。</p>
+      <div class="sourceCode" id="cb31"
+      data-caption="api/categories/route.ts (awaitを付け忘れ・型を明示)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb31-1"><a href="#cb31-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb31-2"><a href="#cb31-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb31-3"><a href="#cb31-3"></a><span class="im">import</span> <span class="im">type</span> { Category } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span> <span class="co">// ◀ 型をインポート</span></span>
+<span id="cb31-4"><a href="#cb31-4"></a></span>
+<span id="cb31-5"><a href="#cb31-5"></a><span class="co">// [GET] /api/categories カテゴリ一覧の取得</span></span>
+<span id="cb31-6"><a href="#cb31-6"></a><span class="im">export</span> <span class="kw">const</span> GET <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
+<span id="cb31-7"><a href="#cb31-7"></a>  <span class="cf">try</span> {</span>
+<span id="cb31-8"><a href="#cb31-8"></a>    <span class="co">// ▼ 型を明示している</span></span>
+<span id="cb31-9"><a href="#cb31-9"></a>    <span class="kw">const</span> categories<span class="op">:</span> Category[] <span class="op">=</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb31-10"><a href="#cb31-10"></a>      orderBy<span class="op">:</span> {</span>
+<span id="cb31-11"><a href="#cb31-11"></a>        createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span> <span class="co">// 降順 (新しい順)</span></span>
+<span id="cb31-12"><a href="#cb31-12"></a>      }<span class="op">,</span></span>
+<span id="cb31-13"><a href="#cb31-13"></a>    })<span class="op">;</span></span>
+<span id="cb31-14"><a href="#cb31-14"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(categories)<span class="op">;</span></span>
+<span id="cb31-15"><a href="#cb31-15"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb31-16"><a href="#cb31-16"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb31-17"><a href="#cb31-17"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb31-18"><a href="#cb31-18"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの取得に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb31-19"><a href="#cb31-19"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span> <span class="co">// 500: Internal Server Error</span></span>
+<span id="cb31-20"><a href="#cb31-20"></a>    )<span class="op">;</span></span>
+<span id="cb31-21"><a href="#cb31-21"></a>  }</span>
+<span id="cb31-22"><a href="#cb31-22"></a>}<span class="op">;</span></span></code></pre></div>
+      <p>この例のように <span class="masked">「型」を明示するような堅牢なコード</span>
+      を記述することで、結果として効率的に開発を進めることができます。<strong>可読性を損なわない範囲で「型」を明示</strong>するようにしてください。</p>
+      <h3 data-number="4.3.4" id="演習-10分-1"><span class="header-section-number">4.3.4</span> 演習
+      (<i class="fa-solid fa-stopwatch"></i>10分)</h3>
+      <p>次のように意図的にエラーを発生させるコード (<strong>第12行目</strong>)
+      を追加してください。そのうえで、<strong>httpYac</strong> から HTTPリクエスト
+      を送信し、そのレスポンスがどのようになるか
+      (<strong>ステータスコード</strong>や<strong>レスポンスのボディ</strong>がどのようになるか)
+      を確認してください。</p>
+      <p>また、VSCodeのターミナルのログも確認してください。</p>
+      <div class="sourceCode" id="cb32"
+      data-caption="api/categories/route.ts (意図的にエラーを発生)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb32-1"><a href="#cb32-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb32-2"><a href="#cb32-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb32-3"><a href="#cb32-3"></a><span class="im">import</span> <span class="im">type</span> { Category } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span> </span>
+<span id="cb32-4"><a href="#cb32-4"></a></span>
+<span id="cb32-5"><a href="#cb32-5"></a><span class="im">export</span> <span class="kw">const</span> GET <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
+<span id="cb32-6"><a href="#cb32-6"></a>  <span class="cf">try</span> {</span>
+<span id="cb32-7"><a href="#cb32-7"></a>    <span class="kw">const</span> categories<span class="op">:</span> Category[] <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb32-8"><a href="#cb32-8"></a>      orderBy<span class="op">:</span> {</span>
+<span id="cb32-9"><a href="#cb32-9"></a>        createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
+<span id="cb32-10"><a href="#cb32-10"></a>      }<span class="op">,</span></span>
+<span id="cb32-11"><a href="#cb32-11"></a>    })<span class="op">;</span></span>
+<span id="cb32-12"><a href="#cb32-12"></a>    <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="st">&quot;意図的にエラーを発生させる!!!&quot;</span>)<span class="op">;</span> <span class="co">// ◀ 追加</span></span>
+<span id="cb32-13"><a href="#cb32-13"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(categories)<span class="op">;</span></span>
+<span id="cb32-14"><a href="#cb32-14"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb32-15"><a href="#cb32-15"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb32-16"><a href="#cb32-16"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb32-17"><a href="#cb32-17"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの取得に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb32-18"><a href="#cb32-18"></a>      { status<span class="op">:</span> <span class="dv">500</span> } <span class="co">// 500: Internal Server Error</span></span>
+<span id="cb32-19"><a href="#cb32-19"></a>    )<span class="op">;</span></span>
+<span id="cb32-20"><a href="#cb32-20"></a>  }</span>
+<span id="cb32-21"><a href="#cb32-21"></a>}<span class="op">;</span></span></code></pre></div>
+      <ul>
+      <li>例外処理 <code>try ~ catch</code> の概念については <a
+      href="https://takeshiwada1980.github.io/Programming1-2024/lecture28.html#例外処理">プログラミング1</a>
+      で学習済みです。理解に不安がある場合は、生成AIなどを利用して概要を理解してください。</li>
+      </ul>
+      <div class="prompts">
+      <ul>
+      <li>TypeScriptにおける例外処理について解説してください。特に
+      <code>try</code>、<code>catch</code>、<code>throw</code>
+      のキーワードと使い方について解説してください。</li>
+      </ul>
+      </div>
+      <h3 data-number="4.3.5" id="演習-15分-1"><span class="header-section-number">4.3.5</span> 演習
+      (<i class="fa-solid fa-stopwatch"></i>15分)</h3>
+      <p>先ほど追加した <code>throw new Error(...)</code>
+      を削除し、正常にカテゴリ一覧を取得できる状態に戻してください。</p>
+      <p><strong>api/categories/route.ts</strong>
+      について、HTTPリクエストを正常に処理できた場合の「戻り値
+      (=<code>NextResponse</code>)」を、次のように変更したとき、レスポンスの「ステータスコード」と「レスポンスのボディ」がどのように変化するか
+      (あるいは変化しないのか) を <strong>httpYac</strong> から確認してください。</p>
+      <div class="sourceCode" id="cb33" data-caption="変更前"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb33-1"><a href="#cb33-1"></a><span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(categories)<span class="op">;</span></span></code></pre></div>
+      <p>また、<strong>各変更に「どのような意味があるか (あるいは意味がないか)」</strong>
+      についても、生成AIを利用して考察してみてください。</p>
+      <div class="prompts">
+      <ul>
+      <li>Next.js (App Router) の Route Handlers の戻り値として
+      <code>return NextResponse.json(categories);</code> を
+      <code>return NextResponse.json(categories, { status: 200 });</code>
+      に書き換えることには、どのような意味や意図があると考えられますか。</li>
+      </ul>
+      </div>
+      <hr />
+      <p><strong>変更1</strong> : <code>NextResponse.json</code>
+      メソッドの<strong>第2引数</strong>に「<strong>ステータスコード「200」</strong>」を明示的に与える。</p>
+      <div class="sourceCode" id="cb34" data-caption="変更1"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb34-1"><a href="#cb34-1"></a><span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(categories<span class="op">,</span> { status<span class="op">:</span> <span class="dv">200</span> })<span class="op">;</span></span></code></pre></div>
+      <hr />
+      <p><strong>変更2</strong> : <code>NextResponse.json</code> メソッドの <strong>第1引数</strong>
+      を次のように変更する。</p>
+      <div class="sourceCode" id="cb35" data-caption="変更2a"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb35-1"><a href="#cb35-1"></a><span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>({ contents<span class="op">:</span> categories })<span class="op">;</span></span></code></pre></div>
+      <div class="sourceCode" id="cb36" data-caption="変更2b"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb36-1"><a href="#cb36-1"></a><span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>({</span>
+<span id="cb36-2"><a href="#cb36-2"></a>  isSuccess<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb36-3"><a href="#cb36-3"></a>  contents<span class="op">:</span> categories<span class="op">,</span></span>
+<span id="cb36-4"><a href="#cb36-4"></a>})<span class="op">;</span></span></code></pre></div>
+      <h3 data-number="4.3.6" id="ex演習-宿題-20分"><span class="header-section-number">4.3.6</span>
+      EX演習 (宿題: <i class="fa-solid fa-stopwatch"></i>20分)</h3>
+      <p><code>prisma.category.findMany</code> の <strong>第1引数</strong>
+      に与えるオブジェクトを次のように変更すると、<code>categories</code>
+      に格納されるデータがどのように変わるかを確認してください
+      (httpYacでレスポンスのボディを確認してください)。</p>
+      <p>なお、ここでは <code>categories: Category[] = ...</code>
+      のように型を指定するとコンパイルエラーになるので注意してください。</p>
+      <div class="sourceCode" id="cb37" data-caption="selectプロパティの追加1"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb37-1"><a href="#cb37-1"></a><span class="kw">const</span> categories <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb37-2"><a href="#cb37-2"></a>  select<span class="op">:</span> {</span>
+<span id="cb37-3"><a href="#cb37-3"></a>    id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb37-4"><a href="#cb37-4"></a>    name<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb37-5"><a href="#cb37-5"></a>  }<span class="op">,</span></span>
+<span id="cb37-6"><a href="#cb37-6"></a>  orderBy<span class="op">:</span> {</span>
+<span id="cb37-7"><a href="#cb37-7"></a>    createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
+<span id="cb37-8"><a href="#cb37-8"></a>  }<span class="op">,</span></span>
+<span id="cb37-9"><a href="#cb37-9"></a>})<span class="op">;</span></span></code></pre></div>
+      <div class="sourceCode" id="cb38" data-caption="selectプロパティの追加2"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb38-1"><a href="#cb38-1"></a><span class="kw">const</span> categories <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb38-2"><a href="#cb38-2"></a>  select<span class="op">:</span> {</span>
+<span id="cb38-3"><a href="#cb38-3"></a>    id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb38-4"><a href="#cb38-4"></a>    name<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb38-5"><a href="#cb38-5"></a>    posts<span class="op">:</span> {</span>
+<span id="cb38-6"><a href="#cb38-6"></a>      select<span class="op">:</span> {</span>
+<span id="cb38-7"><a href="#cb38-7"></a>        post<span class="op">:</span> {</span>
+<span id="cb38-8"><a href="#cb38-8"></a>          select<span class="op">:</span> {</span>
+<span id="cb38-9"><a href="#cb38-9"></a>            id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb38-10"><a href="#cb38-10"></a>            title<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb38-11"><a href="#cb38-11"></a>          }<span class="op">,</span></span>
+<span id="cb38-12"><a href="#cb38-12"></a>        }<span class="op">,</span></span>
+<span id="cb38-13"><a href="#cb38-13"></a>      }<span class="op">,</span></span>
+<span id="cb38-14"><a href="#cb38-14"></a>    }<span class="op">,</span></span>
+<span id="cb38-15"><a href="#cb38-15"></a>  }<span class="op">,</span></span>
+<span id="cb38-16"><a href="#cb38-16"></a>  orderBy<span class="op">:</span> {</span>
+<span id="cb38-17"><a href="#cb38-17"></a>    createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
+<span id="cb38-18"><a href="#cb38-18"></a>  }<span class="op">,</span></span>
+<span id="cb38-19"><a href="#cb38-19"></a>})<span class="op">;</span></span></code></pre></div>
+      <div class="sourceCode" id="cb39" data-caption="_countプロパティの追加"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb39-1"><a href="#cb39-1"></a><span class="kw">const</span> categories <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb39-2"><a href="#cb39-2"></a>  select<span class="op">:</span> {</span>
+<span id="cb39-3"><a href="#cb39-3"></a>    id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb39-4"><a href="#cb39-4"></a>    name<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb39-5"><a href="#cb39-5"></a>    _count<span class="op">:</span> {</span>
+<span id="cb39-6"><a href="#cb39-6"></a>      select<span class="op">:</span> {</span>
+<span id="cb39-7"><a href="#cb39-7"></a>        posts<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb39-8"><a href="#cb39-8"></a>      }<span class="op">,</span></span>
+<span id="cb39-9"><a href="#cb39-9"></a>    }<span class="op">,</span></span>
+<span id="cb39-10"><a href="#cb39-10"></a>  }<span class="op">,</span></span>
+<span id="cb39-11"><a href="#cb39-11"></a>  orderBy<span class="op">:</span> {</span>
+<span id="cb39-12"><a href="#cb39-12"></a>    createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
+<span id="cb39-13"><a href="#cb39-13"></a>  }<span class="op">,</span></span>
+<span id="cb39-14"><a href="#cb39-14"></a>})<span class="op">;</span></span></code></pre></div>
+      <div class="prompts">
+      <ul>
+      <li>Next.js において Prisma
+      を使ってバックエンド開発をしています。<strong>schema.prisma</strong>
+      は次のようになっています。<br />
+      ～ (ここに <strong>schema.prisma</strong> を貼付け) ～<br />
+      次のように PrismaClient の <code>findMany</code> メソッドを実行すると、<code>categories</code>
+      にはどのような値が得られますか。特に、メソッド引数の <code>select</code> と
+      <code>_count</code> の意味について解説してください。</li>
+      </ul>
+      </div>
+      <div class="note type-caution">
+      <p><strong>演習を完了したら…</strong></p>
+      <p>演習に取り組んだ後は <strong>“/api/categories”</strong> の
+      <strong>レスポンスボディが以下の形式になるように、一旦、戻しておいてください</strong>。次回講義では、この形式のレスポンスであることを前提にフロントエンドを実装します。</p>
+      <div class="sourceCode" id="cb40" data-caption="/api/categories の GETレスポンスのボディ"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb40-1"><a href="#cb40-1"></a><span class="ot">[</span></span>
+<span id="cb40-2"><a href="#cb40-2"></a>  <span class="fu">{</span></span>
+<span id="cb40-3"><a href="#cb40-3"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;db450dc7-a73b-4311-8b70-3af652efd144&quot;</span><span class="fu">,</span></span>
+<span id="cb40-4"><a href="#cb40-4"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ4&quot;</span><span class="fu">,</span></span>
+<span id="cb40-5"><a href="#cb40-5"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.713Z&quot;</span><span class="fu">,</span></span>
+<span id="cb40-6"><a href="#cb40-6"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.713Z&quot;</span></span>
+<span id="cb40-7"><a href="#cb40-7"></a>  <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb40-8"><a href="#cb40-8"></a>  <span class="fu">{</span></span>
+<span id="cb40-9"><a href="#cb40-9"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;412b3199-5ae1-45eb-a224-8f53ba3790d0&quot;</span><span class="fu">,</span></span>
+<span id="cb40-10"><a href="#cb40-10"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ3&quot;</span><span class="fu">,</span></span>
+<span id="cb40-11"><a href="#cb40-11"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.707Z&quot;</span><span class="fu">,</span></span>
+<span id="cb40-12"><a href="#cb40-12"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.707Z&quot;</span></span>
+<span id="cb40-13"><a href="#cb40-13"></a>  <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb40-14"><a href="#cb40-14"></a>  <span class="er">//</span> <span class="er">...略...</span></span>
+<span id="cb40-15"><a href="#cb40-15"></a>  <span class="fu">{</span></span>
+<span id="cb40-16"><a href="#cb40-16"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;ad28ee69-359f-4d66-aaea-1680c97347b8&quot;</span><span class="fu">,</span></span>
+<span id="cb40-17"><a href="#cb40-17"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ1&quot;</span><span class="fu">,</span></span>
+<span id="cb40-18"><a href="#cb40-18"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.695Z&quot;</span><span class="fu">,</span></span>
+<span id="cb40-19"><a href="#cb40-19"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.695Z&quot;</span></span>
+<span id="cb40-20"><a href="#cb40-20"></a>  <span class="fu">}</span></span>
+<span id="cb40-21"><a href="#cb40-21"></a><span class="ot">]</span></span></code></pre></div>
+      <p>カスタマイズしたコードは削除せずに
+      <strong>コメントアウトして残しておくことをお勧めします</strong>。あとの授業のなかで、ブログアプリをカスタマイズ・拡張してもらう課題の出題があります。</p>
+      </div>
+      <h2 data-number="4.4" id="カテゴリを追加するウェブapiの実装"><span
+      class="header-section-number">4.4</span> カテゴリを追加するウェブAPIの実装</h2>
+      <p><strong>カテゴリを追加 (新規作成) するウェブAPI</strong>を実装します。</p>
+      <p>このAPIは、将来的に (次々回以降の講義で) <span
+      class="masked">管理者でログインしている場合のみ受理される</span>
+      ように拡張していくので、エンドポイントを <code>/api/admin/categories</code>
+      のように設計したいと思います。また、リソースの追加処理に相当するので HTTP Method の <span
+      class="masked">POST</span> に対応させるように実装します。</p>
+      <p>次の位置に <strong>route.ts</strong> を新規作成してください。</p>
+      <pre><code>📂 src/
+└─ 📂 app/
+    └─ 📂 api/
+        ├─ 📂 categories/
+        │   └─ route.ts ( GET 作成済み )
+        └─ 📂 admin/
+            └─ 📂 categories/
+                └─ route.ts ◀◀◀ 新規作成</code></pre>
+      <p>次のプログラムを <strong>route.ts</strong>
+      に貼り付けてください。コードの解説は後回しにします。</p>
+      <div class="sourceCode" id="cb42"
+      data-caption="api/admin/categories/route.ts (カテゴリの追加)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb42-1"><a href="#cb42-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb42-2"><a href="#cb42-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb42-3"><a href="#cb42-3"></a><span class="im">import</span> { Category } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
+<span id="cb42-4"><a href="#cb42-4"></a></span>
+<span id="cb42-5"><a href="#cb42-5"></a><span class="kw">type</span> RequestBody <span class="op">=</span> {</span>
+<span id="cb42-6"><a href="#cb42-6"></a>  name<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb42-7"><a href="#cb42-7"></a>}<span class="op">;</span></span>
+<span id="cb42-8"><a href="#cb42-8"></a></span>
+<span id="cb42-9"><a href="#cb42-9"></a><span class="im">export</span> <span class="kw">const</span> POST <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
+<span id="cb42-10"><a href="#cb42-10"></a>  <span class="cf">try</span> {</span>
+<span id="cb42-11"><a href="#cb42-11"></a>    <span class="kw">const</span> { name }<span class="op">:</span> RequestBody <span class="op">=</span> <span class="cf">await</span> req<span class="op">.</span><span class="fu">json</span>()<span class="op">;</span></span>
+<span id="cb42-12"><a href="#cb42-12"></a>    <span class="kw">const</span> category<span class="op">:</span> Category <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">create</span>({</span>
+<span id="cb42-13"><a href="#cb42-13"></a>      data<span class="op">:</span> {</span>
+<span id="cb42-14"><a href="#cb42-14"></a>        name<span class="op">,</span></span>
+<span id="cb42-15"><a href="#cb42-15"></a>      }<span class="op">,</span></span>
+<span id="cb42-16"><a href="#cb42-16"></a>    })<span class="op">;</span></span>
+<span id="cb42-17"><a href="#cb42-17"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(category)<span class="op">;</span></span>
+<span id="cb42-18"><a href="#cb42-18"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb42-19"><a href="#cb42-19"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb42-20"><a href="#cb42-20"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb42-21"><a href="#cb42-21"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの作成に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb42-22"><a href="#cb42-22"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
+<span id="cb42-23"><a href="#cb42-23"></a>    )<span class="op">;</span></span>
+<span id="cb42-24"><a href="#cb42-24"></a>  }</span>
+<span id="cb42-25"><a href="#cb42-25"></a>}<span class="op">;</span></span></code></pre></div>
+      <p>開発モード (<code>npm run dev</code>) でアプリを起動して、以下のように
+      <strong>httpYac</strong> からAPIをテストしてください。この APIは、<strong>リソース (カテゴリ)
+      を追加するもの</strong> なので、HTTP Method
+      を「<strong>POST</strong>」にしていることに注意してください。また、エンドポイントのパスに
+      <code>admin</code> を含めている点にも注意してください。</p>
+      <p>さらに、<strong>HTTPリクエストのボディ (Body)</strong> に、新規作成するカテゴリの
+      <strong>名前</strong> (<code>name</code>) をJSON形式で与えていることに注目してください。</p>
+      <div class="sourceCode" id="cb43" data-caption="devtools/httpyac/LocalApi.http"><pre
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb43-1"><a href="#cb43-1"></a># [Ctrl]+[Alt]+[R] で各セクションを実行</span>
+<span id="cb43-2"><a href="#cb43-2"></a></span>
+<span id="cb43-3"><a href="#cb43-3"></a>### カテゴリ一覧の取得</span>
+<span id="cb43-4"><a href="#cb43-4"></a>GET http://localhost:3000/api/categories</span>
+<span id="cb43-5"><a href="#cb43-5"></a></span>
+<span id="cb43-6"><a href="#cb43-6"></a>### カテゴリの作成</span>
+<span id="cb43-7"><a href="#cb43-7"></a>POST http://localhost:3000/api/admin/categories</span>
+<span id="cb43-8"><a href="#cb43-8"></a>Content-Type: application/json</span>
+<span id="cb43-9"><a href="#cb43-9"></a></span>
+<span id="cb43-10"><a href="#cb43-10"></a>{</span>
+<span id="cb43-11"><a href="#cb43-11"></a>  &quot;name&quot;: &quot;カテゴリ5&quot;</span>
+<span id="cb43-12"><a href="#cb43-12"></a>}</span></code></pre></div>
+      <p>なお、既存のカテゴリの名前 (＝例えば、シーディングで挿入した「カテゴリ1」など)
+      をボディに設定してリクエストを送信すると <span class="masked">Unique constraint failed on the
+      fields: (<code>name</code>)</span> というエラーで失敗します
+      (その原理で、<strong>同じリクエストを2回送信したときにも失敗します</strong>)。これは
+      <strong>schema.prisma</strong> の <strong>第31行目</strong> で <code>@unique</code>
+      (ユニーク制約 (値の重複を許可しない制約)) を与えているためです。</p>
+      <div class="prompts">
+      <ul>
+      <li>Prisma の <code>schema.prisma</code> で <code>name String @unique</code>
+      のようにカラムを設定しています。このカラムに適用される制約について解説してください。</li>
+      </ul>
+      </div>
+      <p>つづいて、Prisma Studio を起動して
+      (<code>npx prisma studio --url "file://./dev.db"</code>を実行して)
+      <strong>カテゴリテーブルにレコードが追加されていること</strong>を確認してください。あるいは
+      <code>/api/categories</code> に <span class="masked">GETリクエスト</span>
+      を送って、そのレスポンスから <span class="masked">カテゴリが正常に追加されていること</span>
+      を確認してください。</p>
+      <!-- 図更新待ち: prisma_06.png。再撮影: httpYac で name がカテゴリ5の POST を1回送信した後、Studio の Category を再読込してカテゴリ5の追加を写す。削除・更新演習を行なう前に撮影する。 -->
+      <figure>
+      <img src="figs/08/prisma_06.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <div class="note type-tips">
+      <p><strong>VSCode: ターミナルの追加と切り替え</strong></p>
+      <p>VSCodeでは、下図のように「<strong>＋</strong>」ボタンを押下するとターミナル (セッション)
+      を追加することができます。そして、1個目のターミナルで <code>npm run dev</code>
+      を実行して、2個目のターミナルで <code>npx prisma studio --url "file://./dev.db"</code>
+      を実行するような使い方ができます。</p>
+      <!-- 図更新待ち: vscode_13.png。再撮影: VSCode のターミナル追加の＋ボタンと切替一覧を写す。1つで npm run dev、別の1つで npx prisma studio --url "file://./dev.db" を実行していることを示す。 -->
+      <figure>
+      <img src="figs/08/vscode_13.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      </div>
+      <h3 data-number="4.4.1" id="演習"><span class="header-section-number">4.4.1</span> 演習</h3>
+      <ul>
+      <li>HTTPリクエストのボディを以下のように設定して POST したとき、レスポンスがどのようになるかを
+      httpYac を利用して確認してください。</li>
+      </ul>
+      <div class="sourceCode" id="cb44" data-caption="nameプロパティがない"><pre
+      class="sourceCode json"><code class="sourceCode json"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ9&quot;</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+      <ul>
+      <li>HTTPリクエストのボディを以下のように設定して POST したとき、どのようなレスポンスになるかを
+      httpYac を利用して確認してください。</li>
+      </ul>
+      <div class="sourceCode" id="cb45" data-caption="想定外のプロパティ age を含む"><pre
+      class="sourceCode json"><code class="sourceCode json"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;age&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ9&quot;</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+      <ul>
+      <li>HTTP Method を「<strong>POST</strong>」から「<strong>GET</strong>」に切り替えて
+      <code>/api/admin/categories</code> にリクエストすると、どのようなレスポンスになるか
+      (特に、どのようなステータスコードになるか) を httpYac を利用して確認してください。</li>
+      </ul>
+      <h2 data-number="4.5" id="カテゴリを追加するウェブapiの実装-コードの解説"><span
+      class="header-section-number">4.5</span> カテゴリを追加するウェブAPIの実装 (コードの解説)</h2>
+      <p>解説のためにコードを再掲します。</p>
+      <div class="sourceCode" id="cb46"
+      data-caption="api/admin/categories/route.ts (カテゴリの追加・再掲)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb46-1"><a href="#cb46-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb46-2"><a href="#cb46-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb46-3"><a href="#cb46-3"></a><span class="im">import</span> { Category } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
+<span id="cb46-4"><a href="#cb46-4"></a></span>
+<span id="cb46-5"><a href="#cb46-5"></a><span class="kw">type</span> RequestBody <span class="op">=</span> {</span>
+<span id="cb46-6"><a href="#cb46-6"></a>  name<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb46-7"><a href="#cb46-7"></a>}<span class="op">;</span></span>
+<span id="cb46-8"><a href="#cb46-8"></a></span>
+<span id="cb46-9"><a href="#cb46-9"></a><span class="im">export</span> <span class="kw">const</span> POST <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
+<span id="cb46-10"><a href="#cb46-10"></a>  <span class="cf">try</span> {</span>
+<span id="cb46-11"><a href="#cb46-11"></a>    <span class="kw">const</span> { name }<span class="op">:</span> RequestBody <span class="op">=</span> <span class="cf">await</span> req<span class="op">.</span><span class="fu">json</span>()<span class="op">;</span></span>
+<span id="cb46-12"><a href="#cb46-12"></a>    <span class="kw">const</span> category<span class="op">:</span> Category <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">create</span>({</span>
+<span id="cb46-13"><a href="#cb46-13"></a>      data<span class="op">:</span> {</span>
+<span id="cb46-14"><a href="#cb46-14"></a>        name<span class="op">,</span></span>
+<span id="cb46-15"><a href="#cb46-15"></a>      }<span class="op">,</span></span>
+<span id="cb46-16"><a href="#cb46-16"></a>    })<span class="op">;</span></span>
+<span id="cb46-17"><a href="#cb46-17"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(category)<span class="op">;</span></span>
+<span id="cb46-18"><a href="#cb46-18"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb46-19"><a href="#cb46-19"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb46-20"><a href="#cb46-20"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb46-21"><a href="#cb46-21"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの作成に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb46-22"><a href="#cb46-22"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
+<span id="cb46-23"><a href="#cb46-23"></a>    )<span class="op">;</span></span>
+<span id="cb46-24"><a href="#cb46-24"></a>  }</span>
+<span id="cb46-25"><a href="#cb46-25"></a>}<span class="op">;</span></span></code></pre></div>
+      <p><strong>第05行目</strong> から <strong>第07行目</strong> で、HTTPリクエストの
+      <strong>ボディ</strong> として受け取るオブジェクトの型を <code>RequestBody</code>
+      として定義しています。</p>
+      <p>そして、<strong>第11行目</strong> で、実際にリクエストのボディから <code>name</code>
+      の値を取得しています。この取得に際しては、TypeScript (JavaScript) の <strong>分割代入</strong>
+      というテクニックが使われています
+      (分割代入については生成AIを利用して理解しておいてください)。<strong>第11行目</strong>
+      の処理を分割代入を使わずに分解して書けば、以下のようになります。</p>
+      <div class="sourceCode" id="cb47" data-caption="api/admin/categories/route.ts (抜粋)"
+      data-startFrom="11"><pre class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript" style="counter-reset: source-line 10;"><span id="cb47-11"><a href="#cb47-11"></a><span class="kw">const</span> requestBody <span class="op">:</span> RequestBody <span class="op">=</span> <span class="cf">await</span> req<span class="op">.</span><span class="fu">json</span>()<span class="op">;</span></span>
+<span id="cb47-12"><a href="#cb47-12"></a><span class="kw">const</span> name <span class="op">=</span> requestBody<span class="op">.</span><span class="at">name</span><span class="op">;</span></span></code></pre></div>
+      <p>なお、<code>req.json</code> メソッドも非同期なので <code>await</code>
+      を忘れないようにしてください。</p>
+      <div class="prompts">
+      <ul>
+      <li><p>TypeScript (JavaScript) における <code>const { id, name } = user</code>
+      のような「分割代入」について解説してください。</p></li>
+      <li><p>TypeScript (JavaScript)
+      の「分割代入」には、どのようなメリットとデメリットがありますか。</p></li>
+      </ul>
+      </div>
+      <p><strong>第12行目</strong> から <strong>第15行目</strong> では、PrismaClient の
+      <code>create</code> というメソッドを使ってカテゴリを追加しています。<code>create</code>
+      メソッドでは、実際に追加されたレコード (単体のカテゴリ) が戻り値となります
+      (厳密には、<code>create</code> メソッドの戻り値を <code>await</code>
+      した戻り値がレコードになります)。そして、その値をそのまま <strong>第17行目</strong>
+      でHTTPレスポンスのボディに設定しています。</p>
+      <h3 data-number="4.5.1" id="定着確認-8"><span class="header-section-number">4.5.1</span>
+      定着確認</h3>
+      <ul>
+      <li>NextRequest のインスタンス req から、JSON 形式のリクエストボディを読み取るには、await
+      req.json() と await req.text() のどちらを使うか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">await req.json()</span></li>
+      </ul></li>
+      <li>Prisma のスキーマで name に <span class="citation" data-cites="unique">@unique</span>
+      を指定した場合、同じ name を持つカテゴリを複数登録できるか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">登録できない</span></li>
+      </ul></li>
+      </ul>
+      <h2 data-number="4.6" id="カテゴリを削除するウェブapiの実装"><span
+      class="header-section-number">4.6</span> カテゴリを削除するウェブAPIの実装</h2>
+      <p><code>api/admin/categories/[id]</code>
+      のようなエンドポイントに、<strong>カテゴリを削除するAPI</strong>
+      を実装します。このAPIも管理者だけが実行できるように拡張する予定なので、次のように
+      <code>admin</code> を含むパスに配置します。</p>
+      <pre><code>📂 src/
+└─ 📂 app/
+    └─ 📂 api/
+        ├─ 📂 categories/
+        │   └─ route.ts ( GET 作成済み )
+        └─ 📂 admin/
+            └─ 📂 categories/
+                ├─ route.ts ( POST 作成済み )
+                └─ 📂 [id]/
+                    └─ route.ts ◀ 新規作成</code></pre>
+      <p><a
+      href="lecture07.html#投稿記事の詳細を表示する機能の実装">前回講義</a>で解説したように、Next.js
+      において <code>[id]</code> のような角括弧で囲んだ表記は
+      <strong>パラメータプレースホルダ</strong>
+      といい、そこには動的に値が入ることを意味します。例えば、削除したいカテゴリの <code>id</code>
+      が <code>24f932b8-...-569f07ba16a7</code>
+      の場合、具体的なエンドポイントは次のようになります。</p>
+      <ul>
+      <li><code>/api/admin/categories/24f932b8-...-569f07ba16a7</code></li>
+      </ul>
+      <p><strong>route.ts</strong> に次のプログラムを貼付けて保存してください。</p>
+      <div class="sourceCode" id="cb49"
+      data-caption="api/admin/categories/[id]/route.ts (カテゴリの削除)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb49-1"><a href="#cb49-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb49-2"><a href="#cb49-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb49-3"><a href="#cb49-3"></a><span class="im">import</span> { Category } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
+<span id="cb49-4"><a href="#cb49-4"></a></span>
+<span id="cb49-5"><a href="#cb49-5"></a><span class="kw">type</span> RouteParams <span class="op">=</span> {</span>
+<span id="cb49-6"><a href="#cb49-6"></a>  params<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span>{</span>
+<span id="cb49-7"><a href="#cb49-7"></a>    id<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb49-8"><a href="#cb49-8"></a>  }<span class="op">&gt;;</span></span>
+<span id="cb49-9"><a href="#cb49-9"></a>}<span class="op">;</span></span>
+<span id="cb49-10"><a href="#cb49-10"></a></span>
+<span id="cb49-11"><a href="#cb49-11"></a><span class="im">export</span> <span class="kw">const</span> DELETE <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest<span class="op">,</span> routeParams<span class="op">:</span> RouteParams) <span class="kw">=&gt;</span> {</span>
+<span id="cb49-12"><a href="#cb49-12"></a>  <span class="cf">try</span> {</span>
+<span id="cb49-13"><a href="#cb49-13"></a>    <span class="kw">const</span> { id } <span class="op">=</span> <span class="cf">await</span> routeParams<span class="op">.</span><span class="at">params</span><span class="op">;</span></span>
+<span id="cb49-14"><a href="#cb49-14"></a>    <span class="kw">const</span> category<span class="op">:</span> Category <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">delete</span>({ where<span class="op">:</span> { id } })<span class="op">;</span></span>
+<span id="cb49-15"><a href="#cb49-15"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>({ msg<span class="op">:</span> <span class="vs">`「</span><span class="sc">${</span>category<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">」を削除しました。`</span> })<span class="op">;</span></span>
+<span id="cb49-16"><a href="#cb49-16"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb49-17"><a href="#cb49-17"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb49-18"><a href="#cb49-18"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb49-19"><a href="#cb49-19"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの削除に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb49-20"><a href="#cb49-20"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
+<span id="cb49-21"><a href="#cb49-21"></a>    )<span class="op">;</span></span>
+<span id="cb49-22"><a href="#cb49-22"></a>  }</span>
+<span id="cb49-23"><a href="#cb49-23"></a>}<span class="op">;</span></span></code></pre></div>
+      <p>URLパスのパラメータプレースホルダ <code>[id]</code>
+      で与えられる値は、<strong>第05行目</strong>の <code>RouteParams</code>
+      の型定義、<strong>第11行目</strong> の <code>DELETE</code>
+      関数定義の「<strong>第2引数</strong>」、<strong>第13行目</strong> の
+      <code>const { id } = await routeParams.params</code>
+      によって取得できます。例えば、<code>/api/admin/categories/aaa</code>
+      というエンドポイントにリクエストがあれば、<strong>第13行目</strong> の <code>id</code> には
+      <code>"aaa"</code> という文字列が代入されます。</p>
+      <p>削除処理は <strong>第14行目</strong> にある <code>prisma.category.delete()</code>
+      メソッドにより実行されます。このメソッドは、<strong>指定された条件に一致する「単一のレコード」を削除する機能</strong>
+      を持っています。</p>
+      <div class="note type-tips">
+      <p><strong>deleteメソッドに対する条件の与え方</strong></p>
+      <p>deleteメソッドには、引数を使って「削除対象を指定する条件」を与えます。例えば、<code>"c-1234"</code>
+      という <code>id</code> のレコード (カテゴリ)
+      を削除したいときは、次のように引数を指定します。</p>
+      <div class="sourceCode" id="cb50" data-caption="deleteメソッドの引数の指定の説明1"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb50-1"><a href="#cb50-1"></a>prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">delete</span>({ where<span class="op">:</span> { id<span class="op">:</span> <span class="st">&quot;c-1234&quot;</span> } })<span class="op">;</span></span></code></pre></div>
+      <p>この処理は、<code>id</code> という変数を使って次のようにも書けます。</p>
+      <div class="sourceCode" id="cb51" data-caption="deleteメソッドの引数の指定の説明2"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb51-1"><a href="#cb51-1"></a><span class="kw">const</span> id <span class="op">=</span> <span class="st">&quot;c-1234&quot;</span><span class="op">;</span></span>
+<span id="cb51-2"><a href="#cb51-2"></a>prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">delete</span>({ where<span class="op">:</span> { id<span class="op">:</span> id } })<span class="op">;</span></span></code></pre></div>
+      <p>TypeScript (JavaScript)
+      では、オブジェクトの「<strong>プロパティ名</strong>」と「<strong>値の変数名</strong>」が同じ場合、省略記法を使うことができます。つまり、<code>id: id</code>
+      を、単に <code>id</code> と書くことができます
+      (省略表記が利用できます)。これを適用すれば、先のコードは、次のように記述することができます。</p>
+      <div class="sourceCode" id="cb52" data-caption="deleteメソッドの引数の指定の説明3"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb52-1"><a href="#cb52-1"></a><span class="kw">const</span> id <span class="op">=</span> <span class="st">&quot;c-1234&quot;</span><span class="op">;</span></span>
+<span id="cb52-2"><a href="#cb52-2"></a>prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">delete</span>({ where<span class="op">:</span> { id } })<span class="op">;</span></span></code></pre></div>
+      <p>慣れるまでは非常に分かりづらいと思いますが、実務では頻繁に利用される記法なので覚えておいてください。<strong>第14行目</strong>
+      は、この略表記を使って記述されています。</p>
+      <p>なお、このような記法を <span class="masked">オブジェクトリテラルのプロパティ省略記法
+      (Property Shorthand)</span> といいます。</p>
+      </div>
+      <p>なお、<code>delete</code>
+      メソッドは削除に成功したとき、当該のレコードを戻り値とします。<strong>第15行目</strong>
+      では、その戻り値を利用して、<code>「カテゴリ5」を削除しました。</code> のような HTTP
+      レスポンスを返すようにしています。</p>
+      <hr />
+      <p>ファイルの編集が完了したら開発モードでアプリを起動して、<strong>httpYac</strong>
+      からテストを実行してください。HTTP Method を「<strong>DELETE</strong>」とします。</p>
+      <p>エンドポイントの <code>[id]</code> の部分 (＝削除したいカテゴリのID
+      <code>@category_id</code>) については、Prisma Studio から調べて設定してください。</p>
+      <div class="sourceCode" id="cb53" data-caption="devtools/httpyac/LocalApi.http"><pre
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb53-1"><a href="#cb53-1"></a># [Ctrl]+[Alt]+[R] で各セクションを実行</span>
+<span id="cb53-2"><a href="#cb53-2"></a></span>
+<span id="cb53-3"><a href="#cb53-3"></a>### カテゴリ一覧の取得</span>
+<span id="cb53-4"><a href="#cb53-4"></a>GET http://localhost:3000/api/categories</span>
+<span id="cb53-5"><a href="#cb53-5"></a></span>
+<span id="cb53-6"><a href="#cb53-6"></a>### カテゴリの作成</span>
+<span id="cb53-7"><a href="#cb53-7"></a>POST http://localhost:3000/api/admin/categories</span>
+<span id="cb53-8"><a href="#cb53-8"></a>Content-Type: application/json</span>
+<span id="cb53-9"><a href="#cb53-9"></a></span>
+<span id="cb53-10"><a href="#cb53-10"></a>{</span>
+<span id="cb53-11"><a href="#cb53-11"></a>  &quot;name&quot;: &quot;カテゴリ5&quot;</span>
+<span id="cb53-12"><a href="#cb53-12"></a>}</span>
+<span id="cb53-13"><a href="#cb53-13"></a></span>
+<span id="cb53-14"><a href="#cb53-14"></a>### カテゴリの削除</span>
+<span id="cb53-15"><a href="#cb53-15"></a>@category_id = 46562fea-edf7-4d72-9ac3-8add07b38260</span>
+<span id="cb53-16"><a href="#cb53-16"></a>DELETE http://localhost:3000/api/admin/categories/{{category_id}}</span></code></pre></div>
+      <p>存在しない <code>id</code>
+      をエンドポイントに指定した場合、どのようなレスポンスとなるか確認しておいてください。</p>
+      <h2 data-number="4.7" id="カテゴリを編集するウェブapiの実装"><span
+      class="header-section-number">4.7</span> カテゴリを編集するウェブAPIの実装</h2>
+      <p>カテゴリの <strong>名前を変更 (更新) するためのウェブAPI</strong>
+      を実装します。具体的には、次のようなエンドポイントに対して、新しい名前の情報を持ったボディを「<strong>PUTリクエスト</strong>」で送信することで、これを実現します。</p>
+      <ul>
+      <li><code>/api/admin/categories/24f932b8-...-569f07ba16a7</code></li>
+      </ul>
+      <p>既に気づいたかもしれませんが、このエンドポイントは <span
+      class="masked">DELETEメソッドと共通</span> になります。<strong>route.ts</strong>
+      には複数のメソッドを含めることが可能なので <strong>api/admin/categories/[id]/route.ts</strong>
+      を次のように編集してください。</p>
+      <div class="sourceCode" id="cb54"
+      data-caption="api/admin/categories/[id]/route.ts (PUT関数の追加)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb54-1"><a href="#cb54-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb54-2"><a href="#cb54-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb54-3"><a href="#cb54-3"></a><span class="im">import</span> { Category } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
+<span id="cb54-4"><a href="#cb54-4"></a></span>
+<span id="cb54-5"><a href="#cb54-5"></a><span class="kw">type</span> RouteParams <span class="op">=</span> {</span>
+<span id="cb54-6"><a href="#cb54-6"></a>  params<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span>{</span>
+<span id="cb54-7"><a href="#cb54-7"></a>    id<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb54-8"><a href="#cb54-8"></a>  }<span class="op">&gt;;</span></span>
+<span id="cb54-9"><a href="#cb54-9"></a>}<span class="op">;</span></span>
+<span id="cb54-10"><a href="#cb54-10"></a></span>
+<span id="cb54-11"><a href="#cb54-11"></a><span class="co">// ▼▼▼ 追加: ここから ▼▼▼</span></span>
+<span id="cb54-12"><a href="#cb54-12"></a><span class="kw">type</span> RequestBody <span class="op">=</span> {</span>
+<span id="cb54-13"><a href="#cb54-13"></a>  name<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb54-14"><a href="#cb54-14"></a>}<span class="op">;</span></span>
+<span id="cb54-15"><a href="#cb54-15"></a></span>
+<span id="cb54-16"><a href="#cb54-16"></a><span class="im">export</span> <span class="kw">const</span> PUT <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest<span class="op">,</span> routeParams<span class="op">:</span> RouteParams) <span class="kw">=&gt;</span> {</span>
+<span id="cb54-17"><a href="#cb54-17"></a>  <span class="cf">try</span> {</span>
+<span id="cb54-18"><a href="#cb54-18"></a>    <span class="kw">const</span> { id } <span class="op">=</span> <span class="cf">await</span> routeParams<span class="op">.</span><span class="at">params</span><span class="op">;</span></span>
+<span id="cb54-19"><a href="#cb54-19"></a>    <span class="kw">const</span> { name }<span class="op">:</span> RequestBody <span class="op">=</span> <span class="cf">await</span> req<span class="op">.</span><span class="fu">json</span>()<span class="op">;</span></span>
+<span id="cb54-20"><a href="#cb54-20"></a>    <span class="kw">const</span> category<span class="op">:</span> Category <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">update</span>({</span>
+<span id="cb54-21"><a href="#cb54-21"></a>      where<span class="op">:</span> { id }<span class="op">,</span></span>
+<span id="cb54-22"><a href="#cb54-22"></a>      data<span class="op">:</span> { name }<span class="op">,</span></span>
+<span id="cb54-23"><a href="#cb54-23"></a>    })<span class="op">;</span></span>
+<span id="cb54-24"><a href="#cb54-24"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(category)<span class="op">;</span></span>
+<span id="cb54-25"><a href="#cb54-25"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb54-26"><a href="#cb54-26"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb54-27"><a href="#cb54-27"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb54-28"><a href="#cb54-28"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの名前変更に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb54-29"><a href="#cb54-29"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
+<span id="cb54-30"><a href="#cb54-30"></a>    )<span class="op">;</span></span>
+<span id="cb54-31"><a href="#cb54-31"></a>  }</span>
+<span id="cb54-32"><a href="#cb54-32"></a>}<span class="op">;</span></span>
+<span id="cb54-33"><a href="#cb54-33"></a><span class="co">// ▲▲▲ 追加: ここまで ▲▲▲</span></span>
+<span id="cb54-34"><a href="#cb54-34"></a></span>
+<span id="cb54-35"><a href="#cb54-35"></a><span class="im">export</span> <span class="kw">const</span> DELETE <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest<span class="op">,</span> routeParams<span class="op">:</span> RouteParams) <span class="kw">=&gt;</span> {</span>
+<span id="cb54-36"><a href="#cb54-36"></a>  <span class="cf">try</span> {</span>
+<span id="cb54-37"><a href="#cb54-37"></a>    <span class="kw">const</span> { id } <span class="op">=</span> <span class="cf">await</span> routeParams<span class="op">.</span><span class="at">params</span><span class="op">;</span></span>
+<span id="cb54-38"><a href="#cb54-38"></a>    <span class="kw">const</span> category<span class="op">:</span> Category <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">delete</span>({ where<span class="op">:</span> { id } })<span class="op">;</span></span>
+<span id="cb54-39"><a href="#cb54-39"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>({ msg<span class="op">:</span> <span class="vs">`「</span><span class="sc">${</span>category<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">」を削除しました。`</span> })<span class="op">;</span></span>
+<span id="cb54-40"><a href="#cb54-40"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb54-41"><a href="#cb54-41"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb54-42"><a href="#cb54-42"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb54-43"><a href="#cb54-43"></a>      { error<span class="op">:</span> <span class="st">&quot;カテゴリの削除に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb54-44"><a href="#cb54-44"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
+<span id="cb54-45"><a href="#cb54-45"></a>    )<span class="op">;</span></span>
+<span id="cb54-46"><a href="#cb54-46"></a>  }</span>
+<span id="cb54-47"><a href="#cb54-47"></a>}<span class="op">;</span></span></code></pre></div>
+      <p><strong>第20行目</strong> の <code>update</code> メソッドでは、引数に与えるオブジェクトの
+      <code>where</code>
+      プロパティで「<strong>更新対象のレコードを指定</strong>」し、<code>data</code>
+      プロパティで「<strong>更新する値 (上書きする値)</strong>」を指定しています。</p>
+      <p>ここでも、先と同じく <code>{id: id}</code> を <code>{ id }</code>
+      のように略表記するテクニック、<code>{ name: name }</code> を <code>{ name }</code>
+      のように略表記するテクニックが使用されています。</p>
+      <p>ファイルの編集が完了したら開発モードでアプリを起動して、<strong>httpYac</strong>
+      でテストしてください。</p>
+      <div class="sourceCode" id="cb55" data-caption="devtools/httpyac/LocalApi.http"><pre
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb55-1"><a href="#cb55-1"></a># [Ctrl]+[Alt]+[R] で各セクションを実行</span>
+<span id="cb55-2"><a href="#cb55-2"></a></span>
+<span id="cb55-3"><a href="#cb55-3"></a>### カテゴリ一覧の取得</span>
+<span id="cb55-4"><a href="#cb55-4"></a>GET http://localhost:3000/api/categories</span>
+<span id="cb55-5"><a href="#cb55-5"></a></span>
+<span id="cb55-6"><a href="#cb55-6"></a>### カテゴリの作成</span>
+<span id="cb55-7"><a href="#cb55-7"></a>POST http://localhost:3000/api/admin/categories</span>
+<span id="cb55-8"><a href="#cb55-8"></a>Content-Type: application/json</span>
+<span id="cb55-9"><a href="#cb55-9"></a></span>
+<span id="cb55-10"><a href="#cb55-10"></a>{</span>
+<span id="cb55-11"><a href="#cb55-11"></a>  &quot;name&quot;: &quot;カテゴリ6&quot;</span>
+<span id="cb55-12"><a href="#cb55-12"></a>}</span>
+<span id="cb55-13"><a href="#cb55-13"></a></span>
+<span id="cb55-14"><a href="#cb55-14"></a>### カテゴリの削除</span>
+<span id="cb55-15"><a href="#cb55-15"></a>@category_id = 46562fea-edf7-4d72-9ac3-8add07b38260</span>
+<span id="cb55-16"><a href="#cb55-16"></a>DELETE http://localhost:3000/api/admin/categories/{{category_id}}</span>
+<span id="cb55-17"><a href="#cb55-17"></a></span>
+<span id="cb55-18"><a href="#cb55-18"></a>### カテゴリの名前を変更</span>
+<span id="cb55-19"><a href="#cb55-19"></a>@category_id = 05400979-05c1-4c14-a477-6ed54013a963</span>
+<span id="cb55-20"><a href="#cb55-20"></a>PUT http://localhost:3000/api/admin/categories/{{category_id}}</span>
+<span id="cb55-21"><a href="#cb55-21"></a>Content-Type: application/json</span>
+<span id="cb55-22"><a href="#cb55-22"></a></span>
+<span id="cb55-23"><a href="#cb55-23"></a>{</span>
+<span id="cb55-24"><a href="#cb55-24"></a>  &quot;name&quot;: &quot;カテゴリA&quot;</span>
+<span id="cb55-25"><a href="#cb55-25"></a>}</span></code></pre></div>
+      <h3 data-number="4.7.1" id="定着確認-9"><span class="header-section-number">4.7.1</span>
+      定着確認</h3>
+      <ul>
+      <li>Prisma の update
+      メソッドで、更新対象の条件を指定するプロパティ名と、更新する値を指定するプロパティ名をそれぞれ答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">更新対象の条件は where、更新する値は
+      data</span></li>
+      </ul></li>
+      <li>カテゴリの更新と削除で同じ URL を使う場合、処理を区別するために何を変えるか答えよ。
+      <ul>
+      <li><strong>答え</strong>: <span class="masked">HTTP Method (更新は PUT、削除は
+      DELETE)</span></li>
+      </ul></li>
+      </ul>
+      <h1 data-number="5" id="次回の授業"><span class="header-section-number">5</span>
+      次回の授業</h1>
+      <p>次回の授業では、投稿記事関連のウェブAPIの設計と実装をおこないます。また、フロントエンドから、それらAPIを利用する画面の実装も行ないます。</p>
+      <!-- ---------------------------------------- -->
+    </main>
+
+    <footer class="markdown-body">
+      <p><a href="https://takeshiwada1980.github.io/Programming3-2026/">講義資料のIndexに移動</a></p>
+    </footer>
+
+  </body>
+</html>

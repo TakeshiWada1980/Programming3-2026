@@ -16,7 +16,8 @@ var:
 - 第05回講義 10月23日(金) [資料](lecture05.html)&ensp; **_小テスト4_** **_課題1_** <font size="-1">Todoアプリ開発2、GitHubPages にデプロイ</font>
 - 第06回講義 10月30日(金) [資料](lecture06.html)&ensp; <font size="-1">Next.js 開発環境の構築</font>
 - 第07回講義 11月13日(金) [資料](lecture07.html)&ensp; **_小テスト5_** <font size="-1">microCMS を利用したバックエンド構築</font>
-- 第08回講義 12月04日(金) 資料&ensp; **_小テスト6_** <font size="-1">Next.jsによるバックエンド開発 (ウェブAPI開発)</font>
+- 第08回講義 12月04日(金) [資料](lecture08.html)&ensp; **_小テスト6_** <font size="-1">Next.jsによるバックエンド開発 (ウェブAPI開発)</font>
+- 第09回講義 12月11日(金) 資料&ensp; **_小テスト7_** <font size="-1">バックエンド開発 & フロントエンド開発</font>
 
 ---
 
