@@ -18,6 +18,17 @@ var:
   - 2年 [プログラミング1](https://takeshiwada1980.github.io/Programming1-2026/) で作成されたポートフォリオの [作品共有](https://omunet-my.sharepoint.com/:t:/g/personal/z21707r_omu_ac_jp/IQDC6QyXroEtTqpZ6Iz8GdDQAXyHAs3t6JGkZQvUPfEy4VA?e=CxhF07) <font size="-1">(学内のみ)</font>
   - 3年 [プログラミング3](https://takeshiwada1980.github.io/Programming3-2026/) で作成されたTodoアプリ (課題1) の [作品共有](https://omunet-my.sharepoint.com/:t:/g/personal/z21707r_omu_ac_jp/IQCpSh7zTNpZS7kiYVonZhn5AR_f9MU1rABTV83lC9srbqI?e=bCn4QQ) <font size="-1">(学内のみ)</font>
 
+- 参考
+  - [「耐量子暗号への移行早急に」、米ＩＴ大手が異例の共同声明 米当局が脅威警告](https://media.dglab.com/2026/12/03-reuters-01-7/) 12/03
+  - [AIによる暗号の危機は真実だった！／米国家安全保障局が耐量子暗号への即時移行を勧告／RSA・楕円曲線も対象か/格子暗号の発見とは別の話](https://www.youtube.com/watch?v=r_cRSEhkntc) 12/03 YouTube
+
+> 2026年12月2日（米国時間）、米国家安全保障局（NSA）は、耐量子計算機暗号への移行を「直ちに加速せよ」と[勧告](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)しました。きっかけは、OpenAI と Anthropic が「<font color="deeppink"><b>現在使われている一部の暗号技術の安全性に影響する新たな発見</b></font>」を米国政府に報告したことです。ホワイトハウス、NSA、CISAによる共同声明では、**超知能** (**Superintelligence：SI**) という言葉まで使われています。  
+> 
+> 同日、Amazon、Anthropic、Apple、Cloudflare、Google、Microsoft、OpenAI、Oracle の大手IT企業8社が、**この勧告を強く支持する共同声明を発表** しました。また、非公開のブリーフィングを受けたCloudflareのマシュー・プリンスCEOは「**RSA暗号や楕円曲線暗号を使っているものは、すべて影響を受けると考えておくべきだ**」と警告し、11月30日に Anthropic が公表した格子暗号に関する研究とはまったく異なる話であることも明かしました。  
+> 
+> なお、今回の発見の具体的な内容は、2026年12月4日現在、明らかにされていません。
+
+
 ### 就活・コンテスト応募時に提出するリポジトリの「README」について
 
 次のチェックリストに該当する項目が多いと、就活 (インターンシップを含む) やコンテストへの応募において、アプリの魅力や自身の技術力が十分に伝わらず、アプリの利用やコードの確認にまで至らない可能性が高くなります。3項目以上該当する場合は、README の見直しをお勧めします。
