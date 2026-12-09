@@ -67,9 +67,9 @@ id="toc-投稿記事の一覧を取得するウェブapiの実装"><span class="
 <li><a href="#投稿記事を新規作成するウェブapiの実装"
 id="toc-投稿記事を新規作成するウェブapiの実装"><span class="toc-section-number">2.3</span>
 投稿記事を新規作成するウェブAPIの実装</a></li>
-<li><a href="#宿題-投稿記事-単体-を取得するウェブapiの実装"
-id="toc-宿題-投稿記事-単体-を取得するウェブapiの実装"><span class="toc-section-number">2.4</span>
-宿題⛄: 投稿記事 (単体) を取得するウェブAPIの実装</a></li>
+<li><a href="#宿題-単一の投稿記事を取得するウェブapiの実装"
+id="toc-宿題-単一の投稿記事を取得するウェブapiの実装"><span class="toc-section-number">2.4</span>
+宿題⛄: 単一の投稿記事を取得するウェブAPIの実装</a></li>
 <li><a href="#宿題-投稿記事を削除するウェブapiの実装"
 id="toc-宿題-投稿記事を削除するウェブapiの実装"><span class="toc-section-number">2.5</span> 宿題⛄:
 投稿記事を削除するウェブAPIの実装</a></li>
@@ -100,8 +100,8 @@ id="toc-カテゴリの追加フォームの実装-第3段階"><span class="toc-
 class="toc-section-number">4</span> カテゴリの変更・削除フォームの実装</a></li>
 <li><a href="#投稿記事の新規作成フォームの実装" id="toc-投稿記事の新規作成フォームの実装"><span
 class="toc-section-number">5</span> 投稿記事の新規作成フォームの実装</a></li>
-<li><a href="#冬休みの宿題" id="toc-冬休みの宿題"><span class="toc-section-number">6</span>
-冬休みの宿題</a></li>
+<li><a href="#課題2に向けた準備" id="toc-課題2に向けた準備"><span
+class="toc-section-number">6</span> 課題2に向けた準備</a></li>
 </ul> 
         <!-- ---------------------------------------- -->
       </div>
@@ -228,217 +228,239 @@ class="toc-section-number">5</span> 投稿記事の新規作成フォームの�
       </tbody>
       </table>
       <p>投稿記事については、<code>id</code> を指定して <span class="masked">投稿記事 (単体)
-      を取得</span> するAPI (GET Method 対応) も実装していきます。</p>
+      を取得</span> するAPI (GET Method 対応)
+      も実装していきます。表の「管理者権限」は設計上の要件です。認証・アクセス制御は次回以降に扱います。</p>
       <h2 data-number="2.1" id="準備"><span class="header-section-number">2.1</span> 準備</h2>
-      <p>足並みを揃えるために、プロジェクトフォルダのルートで次のコマンドを実行し、データベースのレコードを初期化してください。これにより、<strong>Post</strong>
-      テーブルに 4 件、<strong>Category</strong> テーブルに 4 件、<strong>PostCategory</strong>
-      テーブルにに 7 件のレコードが存在する状態になるはずです。</p>
+      <p>足並みを揃えるために、プロジェクトフォルダのルートで次のコマンドを実行し、データベースのレコードを初期化
+      (シーディングを再実行) してください。これにより、<strong>Post</strong> テーブルに 4
+      件、<strong>Category</strong> テーブルに 4 件、<strong>PostCategory</strong> テーブルに 7
+      件のレコードが存在する状態になるはずです。</p>
       <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> prisma db seed</span></code></pre></div>
+      <p><strong>注意</strong>
+      シーディングを再実行すると、既存の投稿・カテゴリ・関連のレコードが入れ替わり、UUID
+      も振り直されます。リクエスト例の ID は、各自の <code>GET /api/posts</code> や
+      <code>GET /api/categories</code> のレスポンスから取得してください。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>データベース (各テーブル) の内容は、次のコマンドで Prisma Studio
+      を起動し、そこから確認することができました。</p>
+      <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> prisma studio <span class="at">--url</span> <span class="st">&quot;file://./dev.db&quot;</span></span></code></pre></div>
+      <p>以下のように、<strong>Post</strong> テーブルに 4
+      件のレコードがあることを確認してください。もし「投稿2」までしか存在しない場合は、前回講義の <a
+      href="lecture08.html#演習-15分">演習</a> を飛ばしている可能性があります。</p>
+      <figure>
+      <img src="figs/09/table_01.png" alt="img" />
+      <figcaption aria-hidden="true">img</figcaption>
+      </figure>
+      <p>演習を飛ばしている場合は <strong>prisma/seed.ts</strong> を <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/08/code01.ts">こちら</a>
+      に差し替えて、再度、シーディングを実行してください。</p>
+      </div>
       <h2 data-number="2.2" id="投稿記事の一覧を取得するウェブapiの実装"><span
       class="header-section-number">2.2</span> 投稿記事の一覧を取得するウェブAPIの実装</h2>
       <p>はじめに、<strong>GET Method</strong> に対応した
-      <strong>投稿記事の「一覧」を取得するためのエンドポイント</strong> (<code>/api/posts</code>)
+      <strong>投稿記事の「一覧」を取得するためのエンドポイント</strong> ( <code>/api/posts</code> )
       を実装していきます。基本的には前回講義で実装した<a
       href="lecture08.html#カテゴリの一覧を取得するウェブapiの実装">カテゴリの一覧の取得</a>と同じ構造となります。</p>
       <p><code>src/app/api/posts/route.ts</code>
-      を作成して、次のプログラムを貼付けてください。また、プログラムを読み解いてください。</p>
-      <div class="sourceCode" id="cb2"
-      data-caption="api/posts/route.ts (投稿記事の「一覧」の取得)"><pre
-      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb2-1"><a href="#cb2-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
-<span id="cb2-2"><a href="#cb2-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
-<span id="cb2-3"><a href="#cb2-3"></a><span class="im">import</span> <span class="im">type</span> { Post } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
-<span id="cb2-4"><a href="#cb2-4"></a></span>
-<span id="cb2-5"><a href="#cb2-5"></a><span class="im">export</span> <span class="kw">const</span> GET <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
-<span id="cb2-6"><a href="#cb2-6"></a>  <span class="cf">try</span> {</span>
-<span id="cb2-7"><a href="#cb2-7"></a>    <span class="kw">const</span> posts<span class="op">:</span> Post[] <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">findMany</span>({</span>
-<span id="cb2-8"><a href="#cb2-8"></a>      orderBy<span class="op">:</span> {</span>
-<span id="cb2-9"><a href="#cb2-9"></a>        createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
-<span id="cb2-10"><a href="#cb2-10"></a>      }<span class="op">,</span></span>
-<span id="cb2-11"><a href="#cb2-11"></a>    })<span class="op">;</span></span>
-<span id="cb2-12"><a href="#cb2-12"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(posts)<span class="op">;</span></span>
-<span id="cb2-13"><a href="#cb2-13"></a>  } <span class="cf">catch</span> (error) {</span>
-<span id="cb2-14"><a href="#cb2-14"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
-<span id="cb2-15"><a href="#cb2-15"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
-<span id="cb2-16"><a href="#cb2-16"></a>      { error<span class="op">:</span> <span class="st">&quot;投稿記事の一覧の取得に失敗しました&quot;</span> }<span class="op">,</span></span>
-<span id="cb2-17"><a href="#cb2-17"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
-<span id="cb2-18"><a href="#cb2-18"></a>    )<span class="op">;</span></span>
-<span id="cb2-19"><a href="#cb2-19"></a>  }</span>
-<span id="cb2-20"><a href="#cb2-20"></a>}<span class="op">;</span></span></code></pre></div>
-      <p><strong>httpYac</strong> を使って <code>/api/posts</code>
+      を新規作成して、次のプログラムを貼付けてください。また、プログラムを読み解いてください。</p>
+      <div class="sourceCode" id="cb3"
+      data-caption="src/app/api/posts/route.ts (投稿記事の「一覧」の取得)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb3-1"><a href="#cb3-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3"></a><span class="im">import</span> <span class="im">type</span> { Post } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4"></a></span>
+<span id="cb3-5"><a href="#cb3-5"></a><span class="im">export</span> <span class="kw">const</span> GET <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
+<span id="cb3-6"><a href="#cb3-6"></a>  <span class="cf">try</span> {</span>
+<span id="cb3-7"><a href="#cb3-7"></a>    <span class="kw">const</span> posts<span class="op">:</span> Post[] <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb3-8"><a href="#cb3-8"></a>      orderBy<span class="op">:</span> {</span>
+<span id="cb3-9"><a href="#cb3-9"></a>        createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
+<span id="cb3-10"><a href="#cb3-10"></a>      }<span class="op">,</span></span>
+<span id="cb3-11"><a href="#cb3-11"></a>    })<span class="op">;</span></span>
+<span id="cb3-12"><a href="#cb3-12"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(posts)<span class="op">;</span></span>
+<span id="cb3-13"><a href="#cb3-13"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb3-14"><a href="#cb3-14"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb3-15"><a href="#cb3-15"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb3-16"><a href="#cb3-16"></a>      { error<span class="op">:</span> <span class="st">&quot;投稿記事の一覧の取得に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb3-17"><a href="#cb3-17"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
+<span id="cb3-18"><a href="#cb3-18"></a>    )<span class="op">;</span></span>
+<span id="cb3-19"><a href="#cb3-19"></a>  }</span>
+<span id="cb3-20"><a href="#cb3-20"></a>}<span class="op">;</span></span></code></pre></div>
+      <p><a href="lecture07.html#apiの利用テスト">httpYac</a> を使って <code>/api/posts</code>
       にGETリクエストを送って、次のような
-      <u>「id」「title」「content」「coverImageURL」「createdAt」「updatedAt」を属性に持ったオブジェクトの配列
+      <u>「<strong>id</strong>」「<strong>title</strong>」「<strong>content</strong>」「<strong>coverImageURL</strong>」「<strong>createdAt</strong>」「<strong>updatedAt</strong>」を属性に持ったオブジェクトの配列
       (JSON形式)</u> がレスポンスとして得られることを確認してください。</p>
-      <div class="sourceCode" id="cb3" data-caption="devtools/httpyac/LocalApi.http (抜粋)"><pre
-      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb3-1"><a href="#cb3-1"></a>### 投稿記事一覧の取得</span>
-<span id="cb3-2"><a href="#cb3-2"></a>GET http://localhost:3000/api/posts</span></code></pre></div>
-      <div class="sourceCode" id="cb4" data-caption="GET /api/posts のレスポンス(例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1"></a><span class="ot">[</span></span>
-<span id="cb4-2"><a href="#cb4-2"></a>  <span class="fu">{</span></span>
-<span id="cb4-3"><a href="#cb4-3"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;d6993236-ac1c-40cf-a4af-7ff405b7e96f&quot;</span><span class="fu">,</span></span>
-<span id="cb4-4"><a href="#cb4-4"></a>    <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿4&quot;</span><span class="fu">,</span></span>
-<span id="cb4-5"><a href="#cb4-5"></a>    <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿4の本文。&lt;br/&gt;投稿4の本文。投稿4の本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb4-6"><a href="#cb4-6"></a>    <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">,</span></span>
-<span id="cb4-7"><a href="#cb4-7"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.095Z&quot;</span><span class="fu">,</span></span>
-<span id="cb4-8"><a href="#cb4-8"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.095Z&quot;</span></span>
-<span id="cb4-9"><a href="#cb4-9"></a>  <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb4-10"><a href="#cb4-10"></a>  <span class="er">//</span> <span class="er">～</span> <span class="er">省略</span> <span class="er">～</span></span>
-<span id="cb4-11"><a href="#cb4-11"></a>  <span class="fu">{</span></span>
-<span id="cb4-12"><a href="#cb4-12"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;18cd63c0-d364-4c29-9e92-fa68b8d65cfc&quot;</span><span class="fu">,</span></span>
-<span id="cb4-13"><a href="#cb4-13"></a>    <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1&quot;</span><span class="fu">,</span></span>
-<span id="cb4-14"><a href="#cb4-14"></a>    <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1の本文。&lt;br/&gt;投稿1の本文。投稿1の本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb4-15"><a href="#cb4-15"></a>    <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">,</span></span>
-<span id="cb4-16"><a href="#cb4-16"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.073Z&quot;</span><span class="fu">,</span></span>
-<span id="cb4-17"><a href="#cb4-17"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.073Z&quot;</span></span>
-<span id="cb4-18"><a href="#cb4-18"></a>  <span class="fu">}</span></span>
-<span id="cb4-19"><a href="#cb4-19"></a><span class="ot">]</span></span></code></pre></div>
+      <div class="sourceCode" id="cb4" data-caption="devtools/httpyac/LocalApi.http (抜粋)"><pre
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb4-1"><a href="#cb4-1"></a>### 投稿記事一覧の取得</span>
+<span id="cb4-2"><a href="#cb4-2"></a>GET http://localhost:3000/api/posts</span></code></pre></div>
+      <p>4 件の投稿が JSON
+      形式でレスポンスされることを確認してください。以下は先頭と末尾の投稿を抜き出した例です。ID
+      や日時は、実行した環境で取得した値になります。</p>
+      <div class="sourceCode" id="cb5" data-caption="GET /api/posts のレスポンス (一部抜粋)"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1"></a><span class="ot">[</span></span>
+<span id="cb5-2"><a href="#cb5-2"></a>  <span class="fu">{</span></span>
+<span id="cb5-3"><a href="#cb5-3"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;d6993236-ac1c-40cf-a4af-7ff405b7e96f&quot;</span><span class="fu">,</span></span>
+<span id="cb5-4"><a href="#cb5-4"></a>    <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿4&quot;</span><span class="fu">,</span></span>
+<span id="cb5-5"><a href="#cb5-5"></a>    <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿4の本文。&lt;br/&gt;投稿4の本文。投稿4の本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb5-6"><a href="#cb5-6"></a>    <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">,</span></span>
+<span id="cb5-7"><a href="#cb5-7"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.095Z&quot;</span><span class="fu">,</span></span>
+<span id="cb5-8"><a href="#cb5-8"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.095Z&quot;</span></span>
+<span id="cb5-9"><a href="#cb5-9"></a>  <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb5-10"><a href="#cb5-10"></a>  <span class="fu">{</span></span>
+<span id="cb5-11"><a href="#cb5-11"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;18cd63c0-d364-4c29-9e92-fa68b8d65cfc&quot;</span><span class="fu">,</span></span>
+<span id="cb5-12"><a href="#cb5-12"></a>    <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1&quot;</span><span class="fu">,</span></span>
+<span id="cb5-13"><a href="#cb5-13"></a>    <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1の本文。&lt;br/&gt;投稿1の本文。投稿1の本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb5-14"><a href="#cb5-14"></a>    <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">,</span></span>
+<span id="cb5-15"><a href="#cb5-15"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.073Z&quot;</span><span class="fu">,</span></span>
+<span id="cb5-16"><a href="#cb5-16"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.073Z&quot;</span></span>
+<span id="cb5-17"><a href="#cb5-17"></a>  <span class="fu">}</span></span>
+<span id="cb5-18"><a href="#cb5-18"></a><span class="ot">]</span></span></code></pre></div>
       <div class="note type-caution">
       <p><strong>注意</strong></p>
       <p>microCMS の <code>/api/posts</code> のレスポンスは、次のような構造の JSON
-      でした。一方で、今回の講義で自作したAPI <code>/api/posts</code>
-      のレスポンスの構造は上記に示す通りです。</p>
-      <div class="sourceCode" id="cb5" data-caption="microCMS の /api/posts のレスポンス例"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1"></a><span class="fu">{</span></span>
-<span id="cb5-2"><a href="#cb5-2"></a>  <span class="dt">&quot;contents&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb5-3"><a href="#cb5-3"></a>    <span class="fu">{</span></span>
-<span id="cb5-4"><a href="#cb5-4"></a>      <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;3x24sup0aq26&quot;</span><span class="fu">,</span></span>
-<span id="cb5-5"><a href="#cb5-5"></a>      <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-11-14T09:34:17.968Z&quot;</span><span class="fu">,</span></span>
-<span id="cb5-6"><a href="#cb5-6"></a>      <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-11-14T09:43:00.987Z&quot;</span><span class="fu">,</span></span>
-<span id="cb5-7"><a href="#cb5-7"></a>      <span class="dt">&quot;publishedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-11-14T09:34:17.968Z&quot;</span><span class="fu">,</span></span>
-<span id="cb5-8"><a href="#cb5-8"></a>      <span class="dt">&quot;revisedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-11-14T09:43:00.987Z&quot;</span><span class="fu">,</span></span>
-<span id="cb5-9"><a href="#cb5-9"></a>      <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1&quot;</span><span class="fu">,</span></span>
-<span id="cb5-10"><a href="#cb5-10"></a>      <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;p&gt;春はあけぼの...&quot;</span><span class="fu">,</span></span>
-<span id="cb5-11"><a href="#cb5-11"></a>      <span class="dt">&quot;coverImage&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb5-12"><a href="#cb5-12"></a>        <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://images.microcms-assets.io/...&quot;</span><span class="fu">,</span></span>
-<span id="cb5-13"><a href="#cb5-13"></a>        <span class="dt">&quot;height&quot;</span><span class="fu">:</span> <span class="dv">768</span><span class="fu">,</span></span>
-<span id="cb5-14"><a href="#cb5-14"></a>        <span class="dt">&quot;width&quot;</span><span class="fu">:</span> <span class="dv">1365</span></span>
-<span id="cb5-15"><a href="#cb5-15"></a>      <span class="fu">}</span></span>
-<span id="cb5-16"><a href="#cb5-16"></a>    <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb5-17"><a href="#cb5-17"></a>    <span class="fu">{</span></span>
-<span id="cb5-18"><a href="#cb5-18"></a>      <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
-<span id="cb5-19"><a href="#cb5-19"></a>      <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
-<span id="cb5-20"><a href="#cb5-20"></a>      <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
-<span id="cb5-21"><a href="#cb5-21"></a>      <span class="er">//</span> <span class="er">省略</span></span>
-<span id="cb5-22"><a href="#cb5-22"></a>    <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb5-23"><a href="#cb5-23"></a>        <span class="fu">{</span></span>
-<span id="cb5-24"><a href="#cb5-24"></a>      <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
-<span id="cb5-25"><a href="#cb5-25"></a>      <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
-<span id="cb5-26"><a href="#cb5-26"></a>      <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
-<span id="cb5-27"><a href="#cb5-27"></a>      <span class="er">//</span> <span class="er">省略</span></span>
-<span id="cb5-28"><a href="#cb5-28"></a>    <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb5-29"><a href="#cb5-29"></a>  <span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb5-30"><a href="#cb5-30"></a>  <span class="dt">&quot;totalCount&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
-<span id="cb5-31"><a href="#cb5-31"></a>  <span class="dt">&quot;offset&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
-<span id="cb5-32"><a href="#cb5-32"></a>  <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">10</span></span>
-<span id="cb5-33"><a href="#cb5-33"></a><span class="fu">}</span></span></code></pre></div>
-      <p>microCMS は投稿記事の配列を <code>contents</code> プロパティに入れて返します。自作の
-      <code>GET /api/posts</code> は投稿記事の配列を直接返します。トップページを書き換えるときは、<a
-      href="#冬休みの宿題">冬休みの宿題</a>の切り替え手順を参照してください。</p>
+      でした。構造の違いに注意してください。</p>
+      <div class="sourceCode" id="cb6" data-caption="microCMS の /api/posts のレスポンス例"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1"></a><span class="fu">{</span></span>
+<span id="cb6-2"><a href="#cb6-2"></a>  <span class="dt">&quot;contents&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb6-3"><a href="#cb6-3"></a>    <span class="fu">{</span></span>
+<span id="cb6-4"><a href="#cb6-4"></a>      <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;3x24sup0aq26&quot;</span><span class="fu">,</span></span>
+<span id="cb6-5"><a href="#cb6-5"></a>      <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-11-14T09:34:17.968Z&quot;</span><span class="fu">,</span></span>
+<span id="cb6-6"><a href="#cb6-6"></a>      <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-11-14T09:43:00.987Z&quot;</span><span class="fu">,</span></span>
+<span id="cb6-7"><a href="#cb6-7"></a>      <span class="dt">&quot;publishedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-11-14T09:34:17.968Z&quot;</span><span class="fu">,</span></span>
+<span id="cb6-8"><a href="#cb6-8"></a>      <span class="dt">&quot;revisedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-11-14T09:43:00.987Z&quot;</span><span class="fu">,</span></span>
+<span id="cb6-9"><a href="#cb6-9"></a>      <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1&quot;</span><span class="fu">,</span></span>
+<span id="cb6-10"><a href="#cb6-10"></a>      <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;p&gt;春はあけぼの...&quot;</span><span class="fu">,</span></span>
+<span id="cb6-11"><a href="#cb6-11"></a>      <span class="dt">&quot;coverImage&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb6-12"><a href="#cb6-12"></a>        <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://images.microcms-assets.io/...&quot;</span><span class="fu">,</span></span>
+<span id="cb6-13"><a href="#cb6-13"></a>        <span class="dt">&quot;height&quot;</span><span class="fu">:</span> <span class="dv">768</span><span class="fu">,</span></span>
+<span id="cb6-14"><a href="#cb6-14"></a>        <span class="dt">&quot;width&quot;</span><span class="fu">:</span> <span class="dv">1365</span></span>
+<span id="cb6-15"><a href="#cb6-15"></a>      <span class="fu">}</span></span>
+<span id="cb6-16"><a href="#cb6-16"></a>    <span class="fu">}</span></span>
+<span id="cb6-17"><a href="#cb6-17"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb6-18"><a href="#cb6-18"></a>  <span class="dt">&quot;totalCount&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb6-19"><a href="#cb6-19"></a>  <span class="dt">&quot;offset&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb6-20"><a href="#cb6-20"></a>  <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">10</span></span>
+<span id="cb6-21"><a href="#cb6-21"></a><span class="fu">}</span></span></code></pre></div>
+      <ul>
+      <li>microCMS は投稿記事の配列を <code>contents</code> プロパティに入れて返します。</li>
+      <li>ここで実装した <code>GET /api/posts</code> は投稿記事の配列を直接返します。</li>
+      </ul>
       </div>
       <p>ところで、このレスポンスを利用して以下のような画面 (＝投稿記事の一覧表示の画面 /
       トップページ) を構成しようとすると <span
-      class="masked">「カテゴリ」に関する情報が不足していること</span> に気づくでしょうか。また
-      <code>coverImageURL</code> と <code>updatedAt</code>
-      は冗長な情報になることに気づくでしょうか。</p>
+      class="masked">「カテゴリ」に関する情報が不足していること</span> に気づけたでしょうか。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>httpYac を使って <code>/api/posts</code> から取得した情報 (JSON)
+      のなかに、現状では「カテゴリ」に関する情報が存在しないことを確認してください。</p>
+      </div>
+      <p>また、<code>coverImageURL</code> と <code>updatedAt</code> が、冗長な情報
+      (記事一覧を表示する際には不必要な情報) であることに気づけたでしょうか。</p>
       <figure>
       <img src="figs/06/app_09.png" alt="img" />
       <figcaption aria-hidden="true">img</figcaption>
       </figure>
-      <p>RDB には情報が「<strong>正規化</strong>」されて格納されているため、投稿記事テーブル
-      (<code>Post</code>) <strong>だけ</strong>を参照しても <span
+      <p>上図は第06回で作成した記事一覧の表示例です。</p>
+      <p>RDB では、情報を <strong>正規化</strong> して格納している関係上、投稿記事テーブル (
+      <strong>Post</strong> ) <strong>だけ</strong>を参照しても <span
       class="masked">記事に紐づく「カテゴリ」の情報</span> を得ることは
       <u><strong>で・き・ま・せ・ん</strong></u>。</p>
-      <p>このようなとき、RDB では (中間テーブルを介した使った) <strong>テーブルの結合操作</strong>
-      というものが必要となってきます。SQL文では <code>JOIN</code>
+      <p>このようなとき、RDB では 中間テーブルを介した <strong>テーブルの結合操作</strong>
+      というものが必要となってきます。SQL 文では <code>JOIN</code>
       というキーワードでテーブルの結合処理をします。</p>
-      <p><strong>(プロンプト例)</strong></p>
-      <blockquote>
-      <p>リレーショナルデータベースにおいてテーブルの結合 (JOIN)
-      は、どのようなときに必要となりますか。投稿記事とカテゴリが「多対多」の関係になっているブログデータを扱う場合を例に考えてみてください。</p>
-      </blockquote>
-      <p>しかし、このブログアプリ開発では、ORM である Prisma を利用しているため、(<code>JOIN</code>
+      <div class="prompts">
+      <ul>
+      <li>リレーショナルデータベースにおいてテーブルの結合 (JOIN)
+      は、どのようなときに必要となりますか。投稿記事とカテゴリが「多対多」の関係になっているブログデータを扱う場合を例に考えてみてください。</li>
+      </ul>
+      </div>
+      <p>しかし、このブログアプリ開発では、ORM である Prisma を利用しているため、( <code>JOIN</code>
       を使った SQL文 を記述することなく) 比較的簡単に
-      <strong>投稿記事に紐づくカテゴリ情報の取得が可能</strong> となります🙌。具体的には
-      <code>route.ts</code> の <strong>第07行目</strong> <code>findMany</code>
-      メソッドの第1引数に「<strong>selectオプション</strong>」を追加することによって可能になります。</p>
+      <strong>投稿記事に紐づくカテゴリ情報の取得が可能</strong> となります🙌。</p>
+      <div class="balloon char-01 face-02 tone-yellow">
+      <p>具体的には <strong>src/app/api/posts/route.ts</strong> の <strong>第07行目</strong> にある
+      <code>findMany</code>
+      メソッドの第1引数に「<strong>selectオプション</strong>」を追加することによって、投稿記事に紐づくカテゴリ情報の取得が可能になります。</p>
+      </div>
       <p>実際に、次のように <code>findMany</code>
-      の第1引数を変更してみてください。そして、投稿記事の情報 (<code>coverImageURL</code> と
+      の「第1引数」を変更してみてください。そして、投稿記事の情報 ( <code>coverImageURL</code> と
       <code>updatedAt</code> を除いたもの) に加えて、<span
       class="masked">それに紐づけられたカテゴリの「id」と「name」</span>
-      がレスポンスとして返ってくることを確認してください。</p>
-      <div class="sourceCode" id="cb6" data-startFrom="7"
-      data-caption="api/posts/route.ts (findManyの引数を変更) 抜粋"><pre
-      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript" style="counter-reset: source-line 6;"><span id="cb6-7"><a href="#cb6-7"></a><span class="kw">const</span> posts <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">findMany</span>({ <span class="co">// ◀ 推論を利用して posts の型を決定</span></span>
-<span id="cb6-8"><a href="#cb6-8"></a>  select<span class="op">:</span> {</span>
-<span id="cb6-9"><a href="#cb6-9"></a>    id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb6-10"><a href="#cb6-10"></a>    title<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb6-11"><a href="#cb6-11"></a>    content<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb6-12"><a href="#cb6-12"></a>    createdAt<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb6-13"><a href="#cb6-13"></a>    categories<span class="op">:</span> {</span>
-<span id="cb6-14"><a href="#cb6-14"></a>      select<span class="op">:</span> {</span>
-<span id="cb6-15"><a href="#cb6-15"></a>        category<span class="op">:</span> {</span>
-<span id="cb6-16"><a href="#cb6-16"></a>          select<span class="op">:</span> {</span>
-<span id="cb6-17"><a href="#cb6-17"></a>            id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb6-18"><a href="#cb6-18"></a>            name<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb6-19"><a href="#cb6-19"></a>          }<span class="op">,</span></span>
-<span id="cb6-20"><a href="#cb6-20"></a>        }<span class="op">,</span></span>
-<span id="cb6-21"><a href="#cb6-21"></a>      }<span class="op">,</span></span>
-<span id="cb6-22"><a href="#cb6-22"></a>    }<span class="op">,</span></span>
-<span id="cb6-23"><a href="#cb6-23"></a>  }<span class="op">,</span></span>
-<span id="cb6-24"><a href="#cb6-24"></a>  orderBy<span class="op">:</span> {</span>
-<span id="cb6-25"><a href="#cb6-25"></a>    createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
-<span id="cb6-26"><a href="#cb6-26"></a>  }<span class="op">,</span></span>
-<span id="cb6-27"><a href="#cb6-27"></a>})<span class="op">;</span></span></code></pre></div>
+      がレスポンスとして返ってくることを httpYac を使って確認してください。</p>
+      <div class="sourceCode" id="cb7" data-startFrom="7"
+      data-caption="src/app/api/posts/route.ts (findManyの引数を変更) 抜粋"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript" style="counter-reset: source-line 6;"><span id="cb7-7"><a href="#cb7-7"></a><span class="kw">const</span> posts <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">findMany</span>({ <span class="co">// ◀ 推論を利用して posts の型を決定</span></span>
+<span id="cb7-8"><a href="#cb7-8"></a>  select<span class="op">:</span> {</span>
+<span id="cb7-9"><a href="#cb7-9"></a>    id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb7-10"><a href="#cb7-10"></a>    title<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb7-11"><a href="#cb7-11"></a>    content<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb7-12"><a href="#cb7-12"></a>    createdAt<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb7-13"><a href="#cb7-13"></a>    categories<span class="op">:</span> {</span>
+<span id="cb7-14"><a href="#cb7-14"></a>      select<span class="op">:</span> {</span>
+<span id="cb7-15"><a href="#cb7-15"></a>        category<span class="op">:</span> {</span>
+<span id="cb7-16"><a href="#cb7-16"></a>          select<span class="op">:</span> {</span>
+<span id="cb7-17"><a href="#cb7-17"></a>            id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb7-18"><a href="#cb7-18"></a>            name<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb7-19"><a href="#cb7-19"></a>          }<span class="op">,</span></span>
+<span id="cb7-20"><a href="#cb7-20"></a>        }<span class="op">,</span></span>
+<span id="cb7-21"><a href="#cb7-21"></a>      }<span class="op">,</span></span>
+<span id="cb7-22"><a href="#cb7-22"></a>    }<span class="op">,</span></span>
+<span id="cb7-23"><a href="#cb7-23"></a>  }<span class="op">,</span></span>
+<span id="cb7-24"><a href="#cb7-24"></a>  orderBy<span class="op">:</span> {</span>
+<span id="cb7-25"><a href="#cb7-25"></a>    createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
+<span id="cb7-26"><a href="#cb7-26"></a>  }<span class="op">,</span></span>
+<span id="cb7-27"><a href="#cb7-27"></a>})<span class="op">;</span></span></code></pre></div>
       <p>なお、上記のように第1引数を変更したときは、<code>findMany</code>メソッドの「戻り値」に
-      <span class="masked">カテゴリの情報が含まれるようになる</span> ため、<strong>第07行目</strong>
-      の <code>const posts: Post[] = ...</code> を <code>const posts = ...</code>
-      のように変更してください。つまり <span class="masked">型推論を利用して posts
-      の型を決定する</span> ようにしてください。<code>posts: Post[]</code>
-      のままでは、<code>select</code>
-      で省いたフィールドが型に必要なためエラーになります。使わなくなった <code>Post</code>
-      のインポートも削除してください。</p>
+      <strong>カテゴリの情報が含まれるようになる</strong> ため、<strong>第07行目</strong> の
+      <code>const posts: Post[] = ...</code> を <code>const posts = ...</code>
+      のように変更してください。</p>
+      <p>すなわち <span class="masked">「型推論」を利用して posts の型を決定する</span>
+      ようにしてください。<code>posts: Post[]</code> のままでは、<code>select</code>
+      で省いたフィールドが型に必要なためエラーになります。また、使わなくなった <code>Post</code>
+      のインポートも削除しておいてください。</p>
       <div class="note type-senior">
-      <p><strong>応用: selectを指定したときの「型」を明示するためには…</strong></p>
+      <p><strong>中級者向け: 型推論を使用せずに select
+      を指定したときの「型」を明示したい</strong></p>
       <p><code>findMany</code> の引数に <code>select</code>
       を含むオブジェクトを指定するとき、型推論を使わずに <code>posts</code>
       に対して明示的に型を指定したいときは<a
-      href="codes/09/code01.ts">こちら<i class="fa-solid fa-person-chalkboard"></i></a>のようにしてください。ただし、これは中級以上の内容になってくるので、無理に利用する必要はありません。</p>
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code01.ts">こちら</a>
+      のようにしてください。</p>
+      <p>なお、これは中級以上の内容になってくるので、無理に利用する必要はありません。</p>
       </div>
       <p><strong>httpYac</strong> を使って、<code>/api/posts</code>
       のレスポンスのボディが、次のような内容になっていること (＝<span
       class="masked">投稿記事に紐づくカテゴリの「id」と「name」も取得できること</span>)
       を確認してください。</p>
-      <div class="sourceCode" id="cb7"
-      data-caption="select を指定したときの /api/posts のレスポンス(例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1"></a><span class="ot">[</span></span>
-<span id="cb7-2"><a href="#cb7-2"></a>  <span class="fu">{</span></span>
-<span id="cb7-3"><a href="#cb7-3"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;d6993236-ac1c-40cf-a4af-7ff405b7e96f&quot;</span><span class="fu">,</span></span>
-<span id="cb7-4"><a href="#cb7-4"></a>    <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿4&quot;</span><span class="fu">,</span></span>
-<span id="cb7-5"><a href="#cb7-5"></a>    <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿4の本文。&lt;br/&gt;投稿4の本文。投稿4の本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb7-6"><a href="#cb7-6"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.095Z&quot;</span><span class="fu">,</span></span>
-<span id="cb7-7"><a href="#cb7-7"></a>    <span class="dt">&quot;categories&quot;</span><span class="fu">:</span> <span class="ot">[]</span></span>
-<span id="cb7-8"><a href="#cb7-8"></a>  <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb7-9"><a href="#cb7-9"></a>  <span class="er">//</span> <span class="er">～</span> <span class="er">省略</span> <span class="er">～</span></span>
-<span id="cb7-10"><a href="#cb7-10"></a>  <span class="fu">{</span></span>
-<span id="cb7-11"><a href="#cb7-11"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;18cd63c0-d364-4c29-9e92-fa68b8d65cfc&quot;</span><span class="fu">,</span></span>
-<span id="cb7-12"><a href="#cb7-12"></a>    <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1&quot;</span><span class="fu">,</span></span>
-<span id="cb7-13"><a href="#cb7-13"></a>    <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1の本文。&lt;br/&gt;投稿1の本文。投稿1の本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb7-14"><a href="#cb7-14"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.073Z&quot;</span><span class="fu">,</span></span>
-<span id="cb7-15"><a href="#cb7-15"></a>    <span class="dt">&quot;categories&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb7-16"><a href="#cb7-16"></a>      <span class="fu">{</span></span>
-<span id="cb7-17"><a href="#cb7-17"></a>        <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb7-18"><a href="#cb7-18"></a>          <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;f5ee7b9c-ee8e-466e-aafc-6aa112005d5a&quot;</span><span class="fu">,</span></span>
-<span id="cb7-19"><a href="#cb7-19"></a>          <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ1&quot;</span></span>
-<span id="cb7-20"><a href="#cb7-20"></a>        <span class="fu">}</span></span>
-<span id="cb7-21"><a href="#cb7-21"></a>      <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb7-22"><a href="#cb7-22"></a>      <span class="fu">{</span></span>
-<span id="cb7-23"><a href="#cb7-23"></a>        <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb7-24"><a href="#cb7-24"></a>          <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="fu">,</span></span>
-<span id="cb7-25"><a href="#cb7-25"></a>          <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ2&quot;</span></span>
-<span id="cb7-26"><a href="#cb7-26"></a>        <span class="fu">}</span></span>
-<span id="cb7-27"><a href="#cb7-27"></a>      <span class="fu">}</span></span>
-<span id="cb7-28"><a href="#cb7-28"></a>    <span class="ot">]</span></span>
-<span id="cb7-29"><a href="#cb7-29"></a>  <span class="fu">}</span></span>
-<span id="cb7-30"><a href="#cb7-30"></a><span class="ot">]</span></span></code></pre></div>
+      <div class="sourceCode" id="cb8"
+      data-caption="select を指定したときの /api/posts のレスポンス (一部抜粋)"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1"></a><span class="ot">[</span></span>
+<span id="cb8-2"><a href="#cb8-2"></a>  <span class="fu">{</span></span>
+<span id="cb8-3"><a href="#cb8-3"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;d6993236-ac1c-40cf-a4af-7ff405b7e96f&quot;</span><span class="fu">,</span></span>
+<span id="cb8-4"><a href="#cb8-4"></a>    <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿4&quot;</span><span class="fu">,</span></span>
+<span id="cb8-5"><a href="#cb8-5"></a>    <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿4の本文。&lt;br/&gt;投稿4の本文。投稿4の本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb8-6"><a href="#cb8-6"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.095Z&quot;</span><span class="fu">,</span></span>
+<span id="cb8-7"><a href="#cb8-7"></a>    <span class="dt">&quot;categories&quot;</span><span class="fu">:</span> <span class="ot">[]</span></span>
+<span id="cb8-8"><a href="#cb8-8"></a>  <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb8-9"><a href="#cb8-9"></a>  <span class="fu">{</span></span>
+<span id="cb8-10"><a href="#cb8-10"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;18cd63c0-d364-4c29-9e92-fa68b8d65cfc&quot;</span><span class="fu">,</span></span>
+<span id="cb8-11"><a href="#cb8-11"></a>    <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1&quot;</span><span class="fu">,</span></span>
+<span id="cb8-12"><a href="#cb8-12"></a>    <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1の本文。&lt;br/&gt;投稿1の本文。投稿1の本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb8-13"><a href="#cb8-13"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-05T05:58:44.073Z&quot;</span><span class="fu">,</span></span>
+<span id="cb8-14"><a href="#cb8-14"></a>    <span class="dt">&quot;categories&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb8-15"><a href="#cb8-15"></a>      <span class="fu">{</span></span>
+<span id="cb8-16"><a href="#cb8-16"></a>        <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb8-17"><a href="#cb8-17"></a>          <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;f5ee7b9c-ee8e-466e-aafc-6aa112005d5a&quot;</span><span class="fu">,</span></span>
+<span id="cb8-18"><a href="#cb8-18"></a>          <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ1&quot;</span></span>
+<span id="cb8-19"><a href="#cb8-19"></a>        <span class="fu">}</span></span>
+<span id="cb8-20"><a href="#cb8-20"></a>      <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb8-21"><a href="#cb8-21"></a>      <span class="fu">{</span></span>
+<span id="cb8-22"><a href="#cb8-22"></a>        <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb8-23"><a href="#cb8-23"></a>          <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="fu">,</span></span>
+<span id="cb8-24"><a href="#cb8-24"></a>          <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ2&quot;</span></span>
+<span id="cb8-25"><a href="#cb8-25"></a>        <span class="fu">}</span></span>
+<span id="cb8-26"><a href="#cb8-26"></a>      <span class="fu">}</span></span>
+<span id="cb8-27"><a href="#cb8-27"></a>    <span class="ot">]</span></span>
+<span id="cb8-28"><a href="#cb8-28"></a>  <span class="fu">}</span></span>
+<span id="cb8-29"><a href="#cb8-29"></a><span class="ot">]</span></span></code></pre></div>
       <h3 data-number="2.2.1" id="補足-selectプロパティに関する解説-1"><span
       class="header-section-number">2.2.1</span> 補足: selectプロパティに関する解説 1</h3>
       <p>PrismaClient の <strong>findManyメソッド</strong> や <strong>findUniqueメソッド</strong>
@@ -447,10 +469,12 @@ class="toc-section-number">5</span> 投稿記事の新規作成フォームの�
       を選択 (指定) するために使用します。</p>
       <p><code>findMany</code>/<code>findUnique</code> の第1引数として与えるオブジェクトに
       <code>select</code> プロパティを含めなければ <span
-      class="masked">そのテーブルが持っている全てのカラム (列)</span> が戻り値となります。例えば
-      <code>prisma.post.findMany</code> メソッドにおいて、<code>select</code>
+      class="masked">そのテーブルが持っている全てのカラム (列)</span> が戻り値となります。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>例えば <code>prisma.post.findMany</code> メソッドにおいて、<code>select</code>
       を指定しなければ「id」「title」「content」「coverImageURL」「createdAt」「updatedAt」の
       <strong>6個のプロパティを持ったオブジェクトの配列</strong> が「戻り値」となります。</p>
+      </div>
       <p>一方で、メソッドの引数に <code>select: { id: true, title: true, content: true }</code>
       を与えれば、「id」「title」「content」の <strong>3つだけのプロパティを持ったオブジェクト
       (単体/配列)</strong> が「戻り値」となります。</p>
@@ -458,46 +482,51 @@ class="toc-section-number">5</span> 投稿記事の新規作成フォームの�
       ということについて正しく理解しておく必要があります。<a
       href="lecture08.html#schema.prisma-の編集">前回講義</a> では <code>prisma/schema.prisma</code>
       というファイルで、各テーブルのスキーマ (＝構造・型・制約) を次のように定義しました。</p>
-      <div class="sourceCode" id="cb8" data-caption="prisma/schema.prisma (抜粋・再掲)"><pre
-      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb8-1"><a href="#cb8-1"></a>// 投稿記事テーブル</span>
-<span id="cb8-2"><a href="#cb8-2"></a>model Post {</span>
-<span id="cb8-3"><a href="#cb8-3"></a>  id             String @id @default(uuid())</span>
-<span id="cb8-4"><a href="#cb8-4"></a>  title          String</span>
-<span id="cb8-5"><a href="#cb8-5"></a>  content        String</span>
-<span id="cb8-6"><a href="#cb8-6"></a>  coverImageURL  String</span>
-<span id="cb8-7"><a href="#cb8-7"></a>  createdAt      DateTime @default(now())</span>
-<span id="cb8-8"><a href="#cb8-8"></a>  updatedAt      DateTime @updatedAt</span>
-<span id="cb8-9"><a href="#cb8-9"></a>  categories     PostCategory[]</span>
-<span id="cb8-10"><a href="#cb8-10"></a>}</span>
-<span id="cb8-11"><a href="#cb8-11"></a></span>
-<span id="cb8-12"><a href="#cb8-12"></a>// カテゴリテーブル</span>
-<span id="cb8-13"><a href="#cb8-13"></a>model Category {</span>
-<span id="cb8-14"><a href="#cb8-14"></a>  id         String @id @default(uuid())</span>
-<span id="cb8-15"><a href="#cb8-15"></a>  name       String @unique</span>
-<span id="cb8-16"><a href="#cb8-16"></a>  createdAt  DateTime @default(now())</span>
-<span id="cb8-17"><a href="#cb8-17"></a>  updatedAt  DateTime @updatedAt</span>
-<span id="cb8-18"><a href="#cb8-18"></a>  posts      PostCategory[]</span>
-<span id="cb8-19"><a href="#cb8-19"></a>}</span>
-<span id="cb8-20"><a href="#cb8-20"></a></span>
-<span id="cb8-21"><a href="#cb8-21"></a>// 投稿記事とカテゴリを紐づける中間テーブル</span>
-<span id="cb8-22"><a href="#cb8-22"></a>model PostCategory {</span>
-<span id="cb8-23"><a href="#cb8-23"></a>  id          String @id @default(uuid())</span>
-<span id="cb8-24"><a href="#cb8-24"></a>  postId      String</span>
-<span id="cb8-25"><a href="#cb8-25"></a>  categoryId  String</span>
-<span id="cb8-26"><a href="#cb8-26"></a>  createdAt   DateTime @default(now())</span>
-<span id="cb8-27"><a href="#cb8-27"></a>  updatedAt   DateTime @updatedAt</span>
-<span id="cb8-28"><a href="#cb8-28"></a>  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)</span>
-<span id="cb8-29"><a href="#cb8-29"></a>  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)</span>
-<span id="cb8-30"><a href="#cb8-30"></a>}</span></code></pre></div>
-      <p>これらの定義を <strong>ER図 (風)</strong> に表現すると以下のようになります
-      (<strong>ER図</strong>: Entity Relationship Diagram については、来年の<a
-      href="https://takeshiwada1980.github.io/DB-2025/">データベース工学</a>で詳しく学びます。ここでは「RDBの設計図」と考えてください)。上記の
-      <code>schema.prisma</code> の記述と、以下のER図の対応関係が (なんとなく)
-      分かるでしょうか🤔</p>
+      <div class="sourceCode" id="cb9" data-caption="prisma/schema.prisma (抜粋・再掲)"><pre
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb9-1"><a href="#cb9-1"></a>// 投稿記事テーブル</span>
+<span id="cb9-2"><a href="#cb9-2"></a>model Post {</span>
+<span id="cb9-3"><a href="#cb9-3"></a>  id             String @id @default(uuid())</span>
+<span id="cb9-4"><a href="#cb9-4"></a>  title          String</span>
+<span id="cb9-5"><a href="#cb9-5"></a>  content        String</span>
+<span id="cb9-6"><a href="#cb9-6"></a>  coverImageURL  String</span>
+<span id="cb9-7"><a href="#cb9-7"></a>  createdAt      DateTime @default(now())</span>
+<span id="cb9-8"><a href="#cb9-8"></a>  updatedAt      DateTime @updatedAt</span>
+<span id="cb9-9"><a href="#cb9-9"></a>  categories     PostCategory[]</span>
+<span id="cb9-10"><a href="#cb9-10"></a>}</span>
+<span id="cb9-11"><a href="#cb9-11"></a></span>
+<span id="cb9-12"><a href="#cb9-12"></a>// カテゴリテーブル</span>
+<span id="cb9-13"><a href="#cb9-13"></a>model Category {</span>
+<span id="cb9-14"><a href="#cb9-14"></a>  id         String @id @default(uuid())</span>
+<span id="cb9-15"><a href="#cb9-15"></a>  name       String @unique</span>
+<span id="cb9-16"><a href="#cb9-16"></a>  createdAt  DateTime @default(now())</span>
+<span id="cb9-17"><a href="#cb9-17"></a>  updatedAt  DateTime @updatedAt</span>
+<span id="cb9-18"><a href="#cb9-18"></a>  posts      PostCategory[]</span>
+<span id="cb9-19"><a href="#cb9-19"></a>}</span>
+<span id="cb9-20"><a href="#cb9-20"></a></span>
+<span id="cb9-21"><a href="#cb9-21"></a>// 投稿記事とカテゴリを紐づける中間テーブル</span>
+<span id="cb9-22"><a href="#cb9-22"></a>model PostCategory {</span>
+<span id="cb9-23"><a href="#cb9-23"></a>  id          String @id @default(uuid())</span>
+<span id="cb9-24"><a href="#cb9-24"></a>  postId      String</span>
+<span id="cb9-25"><a href="#cb9-25"></a>  categoryId  String</span>
+<span id="cb9-26"><a href="#cb9-26"></a>  createdAt   DateTime @default(now())</span>
+<span id="cb9-27"><a href="#cb9-27"></a>  updatedAt   DateTime @updatedAt</span>
+<span id="cb9-28"><a href="#cb9-28"></a>  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)</span>
+<span id="cb9-29"><a href="#cb9-29"></a>  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)</span>
+<span id="cb9-30"><a href="#cb9-30"></a>}</span></code></pre></div>
+      <p>これらの定義を <strong>ER図 (風)</strong> に表現すると以下のようになります。</p>
       <figure>
       <img src="figs/09/db_01.png" alt="img" />
       <figcaption aria-hidden="true">img</figcaption>
       </figure>
+      <p>図中の <code>updateAt</code> は <code>updatedAt</code>
+      の誤記です。次節の図でも同様です。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p><strong>ER図</strong> (Entity Relationship Diagram) については、次年度に <a
+      href="https://takeshiwada1980.github.io/DB-2026/">データベース工学</a>
+      で詳しく学びます。ここでは「RDBの設計図」と考えてください。</p>
+      <p>現時点では <code>schema.prisma</code> の記述と、上記に示したER図の対応関係が (なんとなく)
+      分かれば問題ありません。</p>
+      </div>
       <p>ER図のなかで <strong>赤色で prisma と示したカラム</strong>、具体的には、投稿記事テーブルの
       <code>categories</code> カラム、中間テーブルの <code>category</code> と <code>post</code>
       カラム、カテゴリテーブルの <code>posts</code> のカラムは <strong>扱いに注意が必要</strong>
@@ -507,7 +536,7 @@ class="toc-section-number">5</span> 投稿記事の新規作成フォームの�
       class="masked">実際の RDB のテーブルには存在しないカラム</span> となっています。</p>
       <p>実際に SQLite の<a
       href="https://www.sqlite.org/download.html">コマンドラインツール</a>である
-      <code>sqlite3.exe</code> を使って <code>prisma/dev.db</code>
+      <code>sqlite3.exe</code> を使ってプロジェクトルートにある <code>dev.db</code>
       に接続して「投稿記事テーブル」のスキーマを確認すると (<code>.schema Post</code>
       コマンドを実行すると)、次のような結果になります。</p>
       <pre><code>sqlite&gt; .schema Post
@@ -519,20 +548,23 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
     &quot;createdAt&quot; DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     &quot;updatedAt&quot; DATETIME NOT NULL
 );</code></pre>
-      <p><code>id</code> や <code>title</code> などのカラムは存在しますが、<code>categories</code>
-      というカラムは <u>存・在・し・な・い・こ・と</u> が確認できます。このように <strong>実際の RDB
-      のテーブルに存在しないカラムの値</strong> は、<code>select</code> オプション (あるいは
-      <code>include</code> オプション) を指定して取得する必要があります。</p>
-      <p>なお、<code>schema.prisma</code> のフィールドのうち、RDB にカラム (列) が作成されないのは
-      <code>categories PostCategory[]</code> や <code>posts PostCategory[]</code>
-      のように「<strong>配列型</strong>」になっているものと、<code>@relation(...)</code>
-      の属性がついたものとなります。つまり、<a
-      href="codes/09/schema.prisma">schema.prisma<i class="fa-solid fa-person-chalkboard"></i></a>
-      の <strong>25、34、44、45行目</strong> についてはカラムが作成されません。</p>
+      <p>この結果から <strong>id</strong> や <strong>title</strong>
+      などのカラムは存在しますが、<strong>categories</strong>
+      というカラムは「<strong>存在しないこと</strong>」が確認できます。紐づくカテゴリの情報を Prisma
+      Client で取得するには、リレーションフィールドを <code>select</code> オプションまたは
+      <code>include</code> オプションで指定します。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p><strong>schema.prisma</strong> に記述したフィールドのすべてが、実際の RDB のカラム (列)
+      に対応するわけではありません。</p>
+      <p><code>categories PostCategory[]</code> や
+      <code>posts PostCategory[]</code>、<code>@relation(...)</code>
+      属性が付与されたフィールドなど、モデル間の関係を表すフィールド
+      (<strong>リレーションフィールド</strong>) に対応するカラムは作成されません。</p>
+      </div>
       <h3 data-number="2.2.2" id="補足-selectプロパティに関する解説-2"><span
       class="header-section-number">2.2.2</span> 補足: selectプロパティに関する解説 2</h3>
       <p><code>prisma.post.findMany</code> を使って、「Categoryテーブル」のなかの <code>id</code> と
-      <code>name</code> の情報同時に取得するためには、以下の ➊ → ➋ → ➌
+      <code>name</code> の情報を同時に取得するためには、以下の ➊ → ➋ → ➌
       のように<strong>段階的にアプローチ</strong>する必要があります。</p>
       <figure>
       <img src="figs/09/db_02.png" alt="img" />
@@ -540,276 +572,300 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       </figure>
       <p>この ➊ → ➋ → ➌ のアプローチが、さきほどの <code>select</code>
       (<strong>第13行目</strong>から<strong>第22行目</strong>) に対応しています。</p>
-      <div class="sourceCode" id="cb10" data-startFrom="7"
-      data-caption="api/posts/route.ts (findManyの引数を変更) 抜粋"><pre
-      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript" style="counter-reset: source-line 6;"><span id="cb10-7"><a href="#cb10-7"></a><span class="kw">const</span> posts <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">findMany</span>({</span>
-<span id="cb10-8"><a href="#cb10-8"></a>  select<span class="op">:</span> {</span>
-<span id="cb10-9"><a href="#cb10-9"></a>    id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb10-10"><a href="#cb10-10"></a>    title<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb10-11"><a href="#cb10-11"></a>    content<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb10-12"><a href="#cb10-12"></a>    createdAt<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb10-13"><a href="#cb10-13"></a>    categories<span class="op">:</span> { <span class="co">// ◀ ➊</span></span>
-<span id="cb10-14"><a href="#cb10-14"></a>      select<span class="op">:</span> {</span>
-<span id="cb10-15"><a href="#cb10-15"></a>        category<span class="op">:</span> { <span class="co">// ◀ ➋</span></span>
-<span id="cb10-16"><a href="#cb10-16"></a>          select<span class="op">:</span> {</span>
-<span id="cb10-17"><a href="#cb10-17"></a>            id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span>    <span class="co">// ◀ ➌</span></span>
-<span id="cb10-18"><a href="#cb10-18"></a>            name<span class="op">:</span> <span class="kw">true</span><span class="op">,</span>  <span class="co">// ◀ ➌</span></span>
-<span id="cb10-19"><a href="#cb10-19"></a>          }<span class="op">,</span></span>
-<span id="cb10-20"><a href="#cb10-20"></a>        }<span class="op">,</span></span>
-<span id="cb10-21"><a href="#cb10-21"></a>      }<span class="op">,</span></span>
-<span id="cb10-22"><a href="#cb10-22"></a>    }<span class="op">,</span></span>
-<span id="cb10-23"><a href="#cb10-23"></a>  }<span class="op">,</span></span>
-<span id="cb10-24"><a href="#cb10-24"></a>  orderBy<span class="op">:</span> {</span>
-<span id="cb10-25"><a href="#cb10-25"></a>    createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
-<span id="cb10-26"><a href="#cb10-26"></a>  }<span class="op">,</span></span>
-<span id="cb10-27"><a href="#cb10-27"></a>})<span class="op">;</span></span></code></pre></div>
+      <div class="sourceCode" id="cb11" data-startFrom="7"
+      data-caption="src/app/api/posts/route.ts (findManyの引数を変更) 抜粋"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript" style="counter-reset: source-line 6;"><span id="cb11-7"><a href="#cb11-7"></a><span class="kw">const</span> posts <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb11-8"><a href="#cb11-8"></a>  select<span class="op">:</span> {</span>
+<span id="cb11-9"><a href="#cb11-9"></a>    id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb11-10"><a href="#cb11-10"></a>    title<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb11-11"><a href="#cb11-11"></a>    content<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb11-12"><a href="#cb11-12"></a>    createdAt<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb11-13"><a href="#cb11-13"></a>    categories<span class="op">:</span> { <span class="co">// ◀ ➊</span></span>
+<span id="cb11-14"><a href="#cb11-14"></a>      select<span class="op">:</span> {</span>
+<span id="cb11-15"><a href="#cb11-15"></a>        category<span class="op">:</span> { <span class="co">// ◀ ➋</span></span>
+<span id="cb11-16"><a href="#cb11-16"></a>          select<span class="op">:</span> {</span>
+<span id="cb11-17"><a href="#cb11-17"></a>            id<span class="op">:</span> <span class="kw">true</span><span class="op">,</span>    <span class="co">// ◀ ➌</span></span>
+<span id="cb11-18"><a href="#cb11-18"></a>            name<span class="op">:</span> <span class="kw">true</span><span class="op">,</span>  <span class="co">// ◀ ➌</span></span>
+<span id="cb11-19"><a href="#cb11-19"></a>          }<span class="op">,</span></span>
+<span id="cb11-20"><a href="#cb11-20"></a>        }<span class="op">,</span></span>
+<span id="cb11-21"><a href="#cb11-21"></a>      }<span class="op">,</span></span>
+<span id="cb11-22"><a href="#cb11-22"></a>    }<span class="op">,</span></span>
+<span id="cb11-23"><a href="#cb11-23"></a>  }<span class="op">,</span></span>
+<span id="cb11-24"><a href="#cb11-24"></a>  orderBy<span class="op">:</span> {</span>
+<span id="cb11-25"><a href="#cb11-25"></a>    createdAt<span class="op">:</span> <span class="st">&quot;desc&quot;</span><span class="op">,</span></span>
+<span id="cb11-26"><a href="#cb11-26"></a>  }<span class="op">,</span></span>
+<span id="cb11-27"><a href="#cb11-27"></a>})<span class="op">;</span></span></code></pre></div>
       <p><code>select</code>
       オプションの指定は理解が難しいと思うので、生成AIなどのサポートを受けてください。</p>
-      <p><strong>(プロンプト例)</strong></p>
-      <blockquote>
-      <p>prisma の <code>findMany</code> の引数に設定可能な
-      <code>select</code>、<code>inclue</code>、<code>_count</code>
-      について丁寧に解説してください。投稿記事とカテゴリが「多対多」の関係になっているブログデータを扱う場合を例に解説してください。</p>
-      </blockquote>
-      <blockquote>
-      <p>上記以外に <code>findMany</code> メソッドでは、どのようなオプションが利用できますか。</p>
-      </blockquote>
+      <div class="prompts">
+      <ul>
+      <li>ORM である Prisma の <code>findMany</code> の引数に設定可能な
+      <code>select</code>、<code>include</code>、<code>_count</code>
+      について丁寧に解説してください。投稿記事とカテゴリが「多対多」の関係になっているブログデータを扱う場合を例に解説してください。</li>
+      <li>上記以外に <code>findMany</code> メソッドでは、どのようなオプションが利用できますか。</li>
+      </ul>
+      </div>
       <h2 data-number="2.3" id="投稿記事を新規作成するウェブapiの実装"><span
       class="header-section-number">2.3</span> 投稿記事を新規作成するウェブAPIの実装</h2>
       <p>投稿記事を<strong>新規作成</strong> (POST メソッドで記事を<strong>新規投稿</strong>)
-      するためのウェブAPIを実装していきます。</p>
+      するためのウェブ API を実装していきます。</p>
       <p>エンドポイントは <code>/api/admin/posts</code>
-      として、以下のようなリクエストボディを受け付ける想定で設計します。投稿記事にカテゴリを1個も設定しないことも許可し、その場合は
-      <code>"categoryIds": []</code> のように <strong>空配列</strong> を与えるものとします。</p>
-      <div class="sourceCode" id="cb11"
+      として、以下のようなリクエストボディを受け付ける想定で設計します。投稿記事に「カテゴリを 1
+      個も設定しないこと」も許容し、その場合は <code>"categoryIds": []</code> のように
+      <strong>空配列</strong> を与えるものとします。</p>
+      <div class="sourceCode" id="cb12"
       data-caption="/api/admin/posts に対する POST リクエストのボディ例"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1"></a><span class="fu">{</span></span>
-<span id="cb11-2"><a href="#cb11-2"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿X&quot;</span><span class="fu">,</span></span>
-<span id="cb11-3"><a href="#cb11-3"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Xの本文。&lt;br/&gt;投稿Xの本文。投稿Xの本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb11-4"><a href="#cb11-4"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
-<span id="cb11-5"><a href="#cb11-5"></a>  <span class="dt">&quot;categoryIds&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb11-6"><a href="#cb11-6"></a>    <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="ot">,</span></span>
-<span id="cb11-7"><a href="#cb11-7"></a>    <span class="st">&quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span></span>
-<span id="cb11-8"><a href="#cb11-8"></a>  <span class="ot">]</span></span>
-<span id="cb11-9"><a href="#cb11-9"></a><span class="fu">}</span></span></code></pre></div>
-      <p>投稿記事の追加では、次のような点を考慮する必要があるため、前回講義の<a
-      href="lecture08.html#カテゴリを追加するウェブapiの実装">カテゴリの追加</a>よりも複雑な処理となります。</p>
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1"></a><span class="fu">{</span></span>
+<span id="cb12-2"><a href="#cb12-2"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿X&quot;</span><span class="fu">,</span></span>
+<span id="cb12-3"><a href="#cb12-3"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Xの本文。&lt;br/&gt;投稿Xの本文。投稿Xの本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb12-4"><a href="#cb12-4"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
+<span id="cb12-5"><a href="#cb12-5"></a>  <span class="dt">&quot;categoryIds&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb12-6"><a href="#cb12-6"></a>    <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="ot">,</span></span>
+<span id="cb12-7"><a href="#cb12-7"></a>    <span class="st">&quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span></span>
+<span id="cb12-8"><a href="#cb12-8"></a>  <span class="ot">]</span></span>
+<span id="cb12-9"><a href="#cb12-9"></a><span class="fu">}</span></span></code></pre></div>
+      <p>投稿記事の追加では、次のような点を考慮する必要があることから、前回講義の <a
+      href="lecture08.html#カテゴリを追加するウェブapiの実装">カテゴリの追加</a>
+      よりも複雑な処理が必要となります。</p>
       <ol type="1">
-      <li><strong>リクエストボディのバリデーション (データ検証) の処理</strong></li>
-      <li><strong>categoryIdsの要素に一致するIDを持ったカテゴリが存在しない場合の処理</strong></li>
-      <li><strong>中間テーブルにレコードを追加する処理</strong></li>
+      <li>リクエストボディのバリデーション (データ検証) の処理</li>
+      <li><strong>categoryIds</strong> の要素に一致する ID のカテゴリが存在しない場合の処理</li>
+      <li>中間テーブルにレコードを追加する処理</li>
       </ol>
-      <p>まず、「<strong>1番目</strong>」の<strong>バリデーション</strong>ですが、これはカテゴリの追加でも<strong>本来は必要だった処理</strong>になります。具体的には、リクエストボディについて「<strong>必要なプロパティを持っているか</strong>」<span
-      class="masked">「プロパティが期待する型であるか」</span>「<strong>文字数制限
-      (例えば2文字以上32文字以内) が守られているか</strong>」<span
-      class="masked">「URLとして適切な形式になっているか」</span>といったチェックをする処理になります。この処理は
-      <strong>紙面の都合で省略</strong>します (余裕がある学生はバリデーションを実装し、問題があれば
-      <code>400 Bad Request</code> をレスポンスするようにしてください)。</p>
-      <p>次に「<strong>2番目</strong>」ですが、これは「<strong>実在するカテゴリだけを投稿記事に紐づける</strong>」または<span
+      <hr />
+      <p>まず、「<strong>1番目</strong>」の<strong>バリデーション</strong>ですが、これは「カテゴリの追加」でも<strong>本来は必要だった処理</strong>になります。具体的には、リクエストボディについて、以下のような検証
+      (チェック) を行なう処理です。</p>
+      <ul>
+      <li>必要なプロパティを持っているか？</li>
+      <li>プロパティが期待する型であるか？</li>
+      <li>文字数制限 (例えば2文字以上32文字以内) が守られているか？</li>
+      <li>URLとして適切な形式になっているか？</li>
+      </ul>
+      <p>リクエストボディに対するバリデーション処理については、<strong>紙面の都合で省略</strong>します。余裕のある学生は、以下のプロンプトなどを参考にバリデーションを実装し、不正なデータを受け取った場合には
+      <code>400 Bad Request</code> を返すようにしてみてください。</p>
+      <div class="prompts">
+      <ul>
+      <li>Next.js 16 の App Router を用いて構築するウェブ API において、POST
+      リクエストを受け取った際に、リクエストボディに対するバリデーションを実行し、データが所定の条件を満たさない場合には
+      <code>400 Bad Request</code>
+      を返すようにしたいです。初心者にも理解できるサンプルコードと、その処理内容についての解説を示してください。</li>
+      </ul>
+      </div>
+      <hr />
+      <p>次に「<strong>2番目</strong> (categoryIds の要素に一致する ID
+      のカテゴリが存在しない場合の処理)
+      」ですが、これは「<strong>実在するカテゴリだけを投稿記事に紐づける</strong>」あるいは <span
       class="masked">「実在しないカテゴリがあれば、エラーとしてリクエストを拒否する」</span>
-      という対応が考えられますが、ここではリクエストを拒否する方針で設計します。</p>
-      <p>「<strong>3番目</strong>」は必須の処理となります。</p>
+      という設計が考えられますが、ここではリクエストを拒否する方針で設計します。</p>
+      <hr />
+      <p>そして「<strong>3番目</strong>」は必須の処理となります。</p>
       <p>以上を踏まえて、<strong>src/app/api/admin/posts/route.ts</strong>
       を作成し、次のコードを記述してください。</p>
-      <div class="sourceCode" id="cb12"
-      data-caption="api/admin/posts/route.ts (投稿記事の追加)"><pre
-      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb12-1"><a href="#cb12-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
-<span id="cb12-2"><a href="#cb12-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
-<span id="cb12-3"><a href="#cb12-3"></a><span class="im">import</span> <span class="im">type</span> { Post } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
-<span id="cb12-4"><a href="#cb12-4"></a></span>
-<span id="cb12-5"><a href="#cb12-5"></a><span class="kw">type</span> RequestBody <span class="op">=</span> {</span>
-<span id="cb12-6"><a href="#cb12-6"></a>  title<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
-<span id="cb12-7"><a href="#cb12-7"></a>  content<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
-<span id="cb12-8"><a href="#cb12-8"></a>  coverImageURL<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
-<span id="cb12-9"><a href="#cb12-9"></a>  categoryIds<span class="op">:</span> <span class="dt">string</span>[]<span class="op">;</span></span>
-<span id="cb12-10"><a href="#cb12-10"></a>}<span class="op">;</span></span>
-<span id="cb12-11"><a href="#cb12-11"></a></span>
-<span id="cb12-12"><a href="#cb12-12"></a><span class="im">export</span> <span class="kw">const</span> POST <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
-<span id="cb12-13"><a href="#cb12-13"></a>  <span class="cf">try</span> {</span>
-<span id="cb12-14"><a href="#cb12-14"></a>    <span class="kw">const</span> requestBody<span class="op">:</span> RequestBody <span class="op">=</span> <span class="cf">await</span> req<span class="op">.</span><span class="fu">json</span>()<span class="op">;</span></span>
-<span id="cb12-15"><a href="#cb12-15"></a></span>
-<span id="cb12-16"><a href="#cb12-16"></a>    <span class="co">// 分割代入</span></span>
-<span id="cb12-17"><a href="#cb12-17"></a>    <span class="kw">const</span> { title<span class="op">,</span> content<span class="op">,</span> coverImageURL<span class="op">,</span> categoryIds } <span class="op">=</span> requestBody<span class="op">;</span></span>
-<span id="cb12-18"><a href="#cb12-18"></a></span>
-<span id="cb12-19"><a href="#cb12-19"></a>    <span class="co">// categoryIds で指定されるカテゴリがDB上に存在するか確認</span></span>
-<span id="cb12-20"><a href="#cb12-20"></a>    <span class="kw">const</span> categories <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({</span>
-<span id="cb12-21"><a href="#cb12-21"></a>      where<span class="op">:</span> {</span>
-<span id="cb12-22"><a href="#cb12-22"></a>        id<span class="op">:</span> {</span>
-<span id="cb12-23"><a href="#cb12-23"></a>          <span class="kw">in</span><span class="op">:</span> categoryIds<span class="op">,</span></span>
-<span id="cb12-24"><a href="#cb12-24"></a>        }<span class="op">,</span></span>
-<span id="cb12-25"><a href="#cb12-25"></a>      }<span class="op">,</span></span>
-<span id="cb12-26"><a href="#cb12-26"></a>    })<span class="op">;</span></span>
-<span id="cb12-27"><a href="#cb12-27"></a>    <span class="cf">if</span> (categories<span class="op">.</span><span class="at">length</span> <span class="op">!==</span> categoryIds<span class="op">.</span><span class="at">length</span>) {</span>
-<span id="cb12-28"><a href="#cb12-28"></a>      <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
-<span id="cb12-29"><a href="#cb12-29"></a>        { error<span class="op">:</span> <span class="st">&quot;指定されたカテゴリのいくつかが存在しません&quot;</span> }<span class="op">,</span></span>
-<span id="cb12-30"><a href="#cb12-30"></a>        { status<span class="op">:</span> <span class="dv">400</span> }<span class="op">,</span> <span class="co">// 400: Bad Request</span></span>
-<span id="cb12-31"><a href="#cb12-31"></a>      )<span class="op">;</span></span>
-<span id="cb12-32"><a href="#cb12-32"></a>    }</span>
-<span id="cb12-33"><a href="#cb12-33"></a></span>
-<span id="cb12-34"><a href="#cb12-34"></a>    <span class="co">// 投稿記事テーブルにレコードを追加</span></span>
-<span id="cb12-35"><a href="#cb12-35"></a>    <span class="kw">const</span> post<span class="op">:</span> Post <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">create</span>({</span>
-<span id="cb12-36"><a href="#cb12-36"></a>      data<span class="op">:</span> {</span>
-<span id="cb12-37"><a href="#cb12-37"></a>        title<span class="op">,</span> <span class="co">// title: title の省略形であることに注意。以下も同様</span></span>
-<span id="cb12-38"><a href="#cb12-38"></a>        content<span class="op">,</span></span>
-<span id="cb12-39"><a href="#cb12-39"></a>        coverImageURL<span class="op">,</span></span>
-<span id="cb12-40"><a href="#cb12-40"></a>      }<span class="op">,</span></span>
-<span id="cb12-41"><a href="#cb12-41"></a>    })<span class="op">;</span></span>
-<span id="cb12-42"><a href="#cb12-42"></a></span>
-<span id="cb12-43"><a href="#cb12-43"></a>    <span class="co">// 中間テーブルにレコードを追加</span></span>
-<span id="cb12-44"><a href="#cb12-44"></a>    <span class="cf">for</span> (<span class="kw">const</span> categoryId <span class="kw">of</span> categoryIds) {</span>
-<span id="cb12-45"><a href="#cb12-45"></a>      <span class="cf">await</span> prisma<span class="op">.</span><span class="at">postCategory</span><span class="op">.</span><span class="fu">create</span>({</span>
-<span id="cb12-46"><a href="#cb12-46"></a>        data<span class="op">:</span> {</span>
-<span id="cb12-47"><a href="#cb12-47"></a>          postId<span class="op">:</span> post<span class="op">.</span><span class="at">id</span><span class="op">,</span></span>
-<span id="cb12-48"><a href="#cb12-48"></a>          categoryId<span class="op">:</span> categoryId<span class="op">,</span></span>
-<span id="cb12-49"><a href="#cb12-49"></a>        }<span class="op">,</span></span>
-<span id="cb12-50"><a href="#cb12-50"></a>      })<span class="op">;</span></span>
-<span id="cb12-51"><a href="#cb12-51"></a>    }</span>
-<span id="cb12-52"><a href="#cb12-52"></a></span>
-<span id="cb12-53"><a href="#cb12-53"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(post)<span class="op">;</span></span>
-<span id="cb12-54"><a href="#cb12-54"></a>  } <span class="cf">catch</span> (error) {</span>
-<span id="cb12-55"><a href="#cb12-55"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
-<span id="cb12-56"><a href="#cb12-56"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
-<span id="cb12-57"><a href="#cb12-57"></a>      { error<span class="op">:</span> <span class="st">&quot;投稿記事の作成に失敗しました&quot;</span> }<span class="op">,</span></span>
-<span id="cb12-58"><a href="#cb12-58"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
-<span id="cb12-59"><a href="#cb12-59"></a>    )<span class="op">;</span></span>
-<span id="cb12-60"><a href="#cb12-60"></a>  }</span>
-<span id="cb12-61"><a href="#cb12-61"></a>}<span class="op">;</span></span></code></pre></div>
+      <div class="sourceCode" id="cb13"
+      data-caption="src/app/api/admin/posts/route.ts (投稿記事の追加)"><pre
+      class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb13-1"><a href="#cb13-1"></a><span class="im">import</span> { prisma } <span class="im">from</span> <span class="st">&quot;@/lib/prisma&quot;</span><span class="op">;</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a><span class="im">import</span> { NextResponse<span class="op">,</span> NextRequest } <span class="im">from</span> <span class="st">&quot;next/server&quot;</span><span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3"></a><span class="im">import</span> <span class="im">type</span> { Post } <span class="im">from</span> <span class="st">&quot;@/generated/prisma/client&quot;</span><span class="op">;</span></span>
+<span id="cb13-4"><a href="#cb13-4"></a></span>
+<span id="cb13-5"><a href="#cb13-5"></a><span class="kw">type</span> RequestBody <span class="op">=</span> {</span>
+<span id="cb13-6"><a href="#cb13-6"></a>  title<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb13-7"><a href="#cb13-7"></a>  content<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb13-8"><a href="#cb13-8"></a>  coverImageURL<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb13-9"><a href="#cb13-9"></a>  categoryIds<span class="op">:</span> <span class="dt">string</span>[]<span class="op">;</span></span>
+<span id="cb13-10"><a href="#cb13-10"></a>}<span class="op">;</span></span>
+<span id="cb13-11"><a href="#cb13-11"></a></span>
+<span id="cb13-12"><a href="#cb13-12"></a><span class="im">export</span> <span class="kw">const</span> POST <span class="op">=</span> <span class="kw">async</span> (req<span class="op">:</span> NextRequest) <span class="kw">=&gt;</span> {</span>
+<span id="cb13-13"><a href="#cb13-13"></a>  <span class="cf">try</span> {</span>
+<span id="cb13-14"><a href="#cb13-14"></a>    <span class="kw">const</span> requestBody<span class="op">:</span> RequestBody <span class="op">=</span> <span class="cf">await</span> req<span class="op">.</span><span class="fu">json</span>()<span class="op">;</span></span>
+<span id="cb13-15"><a href="#cb13-15"></a></span>
+<span id="cb13-16"><a href="#cb13-16"></a>    <span class="co">// 分割代入</span></span>
+<span id="cb13-17"><a href="#cb13-17"></a>    <span class="kw">const</span> { title<span class="op">,</span> content<span class="op">,</span> coverImageURL<span class="op">,</span> categoryIds } <span class="op">=</span> requestBody<span class="op">;</span></span>
+<span id="cb13-18"><a href="#cb13-18"></a></span>
+<span id="cb13-19"><a href="#cb13-19"></a>    <span class="co">// categoryIds で指定されるカテゴリがDB上に存在するか確認</span></span>
+<span id="cb13-20"><a href="#cb13-20"></a>    <span class="kw">const</span> categories <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>({</span>
+<span id="cb13-21"><a href="#cb13-21"></a>      where<span class="op">:</span> {</span>
+<span id="cb13-22"><a href="#cb13-22"></a>        id<span class="op">:</span> {</span>
+<span id="cb13-23"><a href="#cb13-23"></a>          <span class="kw">in</span><span class="op">:</span> categoryIds<span class="op">,</span></span>
+<span id="cb13-24"><a href="#cb13-24"></a>        }<span class="op">,</span></span>
+<span id="cb13-25"><a href="#cb13-25"></a>      }<span class="op">,</span></span>
+<span id="cb13-26"><a href="#cb13-26"></a>    })<span class="op">;</span></span>
+<span id="cb13-27"><a href="#cb13-27"></a>    <span class="cf">if</span> (categories<span class="op">.</span><span class="at">length</span> <span class="op">!==</span> categoryIds<span class="op">.</span><span class="at">length</span>) {</span>
+<span id="cb13-28"><a href="#cb13-28"></a>      <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb13-29"><a href="#cb13-29"></a>        { error<span class="op">:</span> <span class="st">&quot;指定されたカテゴリのいくつかが存在しません&quot;</span> }<span class="op">,</span></span>
+<span id="cb13-30"><a href="#cb13-30"></a>        { status<span class="op">:</span> <span class="dv">400</span> }<span class="op">,</span> <span class="co">// 400: Bad Request</span></span>
+<span id="cb13-31"><a href="#cb13-31"></a>      )<span class="op">;</span></span>
+<span id="cb13-32"><a href="#cb13-32"></a>    }</span>
+<span id="cb13-33"><a href="#cb13-33"></a></span>
+<span id="cb13-34"><a href="#cb13-34"></a>    <span class="co">// 投稿記事テーブルにレコードを追加</span></span>
+<span id="cb13-35"><a href="#cb13-35"></a>    <span class="kw">const</span> post<span class="op">:</span> Post <span class="op">=</span> <span class="cf">await</span> prisma<span class="op">.</span><span class="at">post</span><span class="op">.</span><span class="fu">create</span>({</span>
+<span id="cb13-36"><a href="#cb13-36"></a>      data<span class="op">:</span> {</span>
+<span id="cb13-37"><a href="#cb13-37"></a>        title<span class="op">,</span> <span class="co">// title: title の省略形であることに注意。以下も同様</span></span>
+<span id="cb13-38"><a href="#cb13-38"></a>        content<span class="op">,</span></span>
+<span id="cb13-39"><a href="#cb13-39"></a>        coverImageURL<span class="op">,</span></span>
+<span id="cb13-40"><a href="#cb13-40"></a>      }<span class="op">,</span></span>
+<span id="cb13-41"><a href="#cb13-41"></a>    })<span class="op">;</span></span>
+<span id="cb13-42"><a href="#cb13-42"></a></span>
+<span id="cb13-43"><a href="#cb13-43"></a>    <span class="co">// 中間テーブルにレコードを追加</span></span>
+<span id="cb13-44"><a href="#cb13-44"></a>    <span class="cf">for</span> (<span class="kw">const</span> categoryId <span class="kw">of</span> categoryIds) {</span>
+<span id="cb13-45"><a href="#cb13-45"></a>      <span class="cf">await</span> prisma<span class="op">.</span><span class="at">postCategory</span><span class="op">.</span><span class="fu">create</span>({</span>
+<span id="cb13-46"><a href="#cb13-46"></a>        data<span class="op">:</span> {</span>
+<span id="cb13-47"><a href="#cb13-47"></a>          postId<span class="op">:</span> post<span class="op">.</span><span class="at">id</span><span class="op">,</span></span>
+<span id="cb13-48"><a href="#cb13-48"></a>          categoryId<span class="op">:</span> categoryId<span class="op">,</span></span>
+<span id="cb13-49"><a href="#cb13-49"></a>        }<span class="op">,</span></span>
+<span id="cb13-50"><a href="#cb13-50"></a>      })<span class="op">;</span></span>
+<span id="cb13-51"><a href="#cb13-51"></a>    }</span>
+<span id="cb13-52"><a href="#cb13-52"></a></span>
+<span id="cb13-53"><a href="#cb13-53"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(post)<span class="op">;</span></span>
+<span id="cb13-54"><a href="#cb13-54"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb13-55"><a href="#cb13-55"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(error)<span class="op">;</span></span>
+<span id="cb13-56"><a href="#cb13-56"></a>    <span class="cf">return</span> NextResponse<span class="op">.</span><span class="fu">json</span>(</span>
+<span id="cb13-57"><a href="#cb13-57"></a>      { error<span class="op">:</span> <span class="st">&quot;投稿記事の作成に失敗しました&quot;</span> }<span class="op">,</span></span>
+<span id="cb13-58"><a href="#cb13-58"></a>      { status<span class="op">:</span> <span class="dv">500</span> }<span class="op">,</span></span>
+<span id="cb13-59"><a href="#cb13-59"></a>    )<span class="op">;</span></span>
+<span id="cb13-60"><a href="#cb13-60"></a>  }</span>
+<span id="cb13-61"><a href="#cb13-61"></a>}<span class="op">;</span></span></code></pre></div>
       <p><strong>第05行目</strong> から <strong>第10行目</strong>
       では、POSTリクエストの「ボディ」として想定される <strong>JSONデータ</strong>
       に適合する「型」を定義しています
       (他のAPIでも同じ型を使う場合は、別ファイルに型を定義してインポートするほうが望ましいです)。また、<strong>第14行目</strong>
       では、リクエストのボディ (＝<span class="masked">JSON形式の文字列</span>)
       を、JavaScriptオブジェクトに変換して <code>requestBody</code> に代入しています。</p>
-      <p><strong>第20行目</strong> から <strong>第32行目</strong> では「リクエストボディの
-      <code>categoryIds</code> に含まれるIDのカテゴリが DB
-      に存在するか」を確認し、存在しないカテゴリがひとつでもあれば、処理を中断してステータスコード「<a
-      href="https://developer.mozilla.org/ja/docs/Web/HTTP/Status/400">400</a>」をレスポンスするようにしています。ここでは
-      <code>prisma.category.findMany</code> の引数を <code>where: {id: {in: categoryIds } }</code>
-      とすることで「<strong>categoryIds
+      <p><strong>第20行目</strong> から <strong>第32行目</strong> では「<strong>リクエストボディの
+      categoryIds に含まれるIDのカテゴリが DB
+      に存在するか</strong>」を確認し、存在しないカテゴリがひとつでもあれば、処理を中断してステータスコード「<a
+      href="https://developer.mozilla.org/ja/docs/Web/HTTP/Status/400">400</a>」をレスポンスするようにしています。</p>
+      <p>ここでは <code>prisma.category.findMany</code> の引数を
+      <code>where: {id: {in: categoryIds } }</code> とすることで「<strong>categoryIds
       配列の各要素に対応するカテゴリIDを一括検索する処理</strong>」を実行しています。これにより、<span
       class="masked">forループなどの繰り返し処理を使用することなく</span>
-      一度の操作で複数のレコードを効率的に取得することができます。そして、取得したレコード数と
-      <code>categoryIds</code>
+      一度の操作で複数のレコードを効率的に取得することができます。</p>
+      <p>そして、取得したレコード数と <code>categoryIds</code>
       の要素数を比較し、一致しない場合はステータスコード「400」を返しています。ここでは、<code>categoryIds</code>
       に同じ ID を重複して指定しないことを前提とします。</p>
-      <div class="note type-tips">
-      <p><strong>参考情報</strong></p>
+      <div class="balloon char-01 face-05 tone-blue">
       <p>次の <strong>PrismaClientの処理</strong> (TypeScriptプログラム) は、</p>
-      <div class="sourceCode" id="cb13"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>( { where<span class="op">:</span> { id<span class="op">:</span> { <span class="kw">in</span><span class="op">:</span> [<span class="st">&quot;c-001&quot;</span><span class="op">,</span><span class="st">&quot;c-002&quot;</span><span class="op">,</span><span class="st">&quot;c-003&quot;</span>] }}} )<span class="op">;</span></span></code></pre></div>
+      <div class="sourceCode" id="cb14"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>prisma<span class="op">.</span><span class="at">category</span><span class="op">.</span><span class="fu">findMany</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  {</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    where<span class="op">:</span> { id<span class="op">:</span> { <span class="kw">in</span><span class="op">:</span> [<span class="st">&quot;c-001&quot;</span><span class="op">,</span><span class="st">&quot;c-002&quot;</span><span class="op">,</span><span class="st">&quot;c-003&quot;</span>] }}</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span></code></pre></div>
       <p>次のような <strong>SQL</strong> と同等になります。</p>
-      <div class="sourceCode" id="cb14"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="kw">category</span> <span class="kw">WHERE</span> <span class="kw">id</span> <span class="kw">IN</span> (<span class="st">&#39;c-001&#39;</span>, <span class="st">&#39;c-002&#39;</span>, <span class="st">&#39;c-003&#39;</span>);</span></code></pre></div>
+      <div class="sourceCode" id="cb15"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="kw">Category</span> <span class="kw">WHERE</span> <span class="kw">id</span> <span class="kw">IN</span> (<span class="st">&#39;c-001&#39;</span>, <span class="st">&#39;c-002&#39;</span>, <span class="st">&#39;c-003&#39;</span>);</span></code></pre></div>
       </div>
       <p><strong>第44行目</strong> から <strong>第51行目</strong> では、中間テーブル
-      (<code>postCategory</code>)
+      (<strong>PostCategory</strong>)
       に、投稿記事とカテゴリを紐づけるためのレコードを挿入しています。</p>
       <p>各処理の概要が理解できたら、<strong>httpYac</strong> と <strong>Prisma Studio</strong>
       を利用してエンドポイント <code>/api/admin/posts</code>
       の動作確認を行なってください。この際、投稿が成功すると、ステータスコードは <strong>200
-      OK</strong> となり、レスポンスには作成した <code>Post</code>
-      のレコードが含まれます。あえて存在しないカテゴリ ID を含めて送信し、<strong>400 Bad
-      Request</strong> とエラーメッセージが返ることも確認してください。</p>
-      <div class="sourceCode" id="cb15"
+      OK</strong> となり、レスポンスには作成した <code>Post</code> のレコードが含まれます。</p>
+      <p>また、あえて存在しないカテゴリ ID を含めて送信し、<strong>400 Bad Request</strong>
+      とエラーメッセージが返ることも確認してください。</p>
+      <div class="sourceCode" id="cb16"
       data-caption="devtools/httpyac/LocalApi.http (抜粋・例)"><pre
-      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb15-1"><a href="#cb15-1"></a>### 記事の投稿</span>
-<span id="cb15-2"><a href="#cb15-2"></a>POST http://localhost:3000/api/admin/posts</span>
-<span id="cb15-3"><a href="#cb15-3"></a>Content-Type: application/json</span>
-<span id="cb15-4"><a href="#cb15-4"></a></span>
-<span id="cb15-5"><a href="#cb15-5"></a>{</span>
-<span id="cb15-6"><a href="#cb15-6"></a>  &quot;title&quot;: &quot;投稿X&quot;,</span>
-<span id="cb15-7"><a href="#cb15-7"></a>  &quot;content&quot;: &quot;投稿Xの本文。&lt;br/&gt;投稿Xの本文。投稿Xの本文。&quot;,</span>
-<span id="cb15-8"><a href="#cb15-8"></a>  &quot;coverImageURL&quot;: &quot;https://....&quot;,</span>
-<span id="cb15-9"><a href="#cb15-9"></a>  &quot;categoryIds&quot;: [</span>
-<span id="cb15-10"><a href="#cb15-10"></a>    &quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;,</span>
-<span id="cb15-11"><a href="#cb15-11"></a>    &quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span>
-<span id="cb15-12"><a href="#cb15-12"></a>  ]</span>
-<span id="cb15-13"><a href="#cb15-13"></a>}</span></code></pre></div>
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb16-1"><a href="#cb16-1"></a>### 記事の投稿</span>
+<span id="cb16-2"><a href="#cb16-2"></a>POST http://localhost:3000/api/admin/posts</span>
+<span id="cb16-3"><a href="#cb16-3"></a>Content-Type: application/json</span>
+<span id="cb16-4"><a href="#cb16-4"></a></span>
+<span id="cb16-5"><a href="#cb16-5"></a>{</span>
+<span id="cb16-6"><a href="#cb16-6"></a>  &quot;title&quot;: &quot;投稿X&quot;,</span>
+<span id="cb16-7"><a href="#cb16-7"></a>  &quot;content&quot;: &quot;投稿Xの本文。&lt;br/&gt;投稿Xの本文。投稿Xの本文。&quot;,</span>
+<span id="cb16-8"><a href="#cb16-8"></a>  &quot;coverImageURL&quot;: &quot;https://w1980.blob.core.windows.net/pg3/cover-img-red.jpg&quot;,</span>
+<span id="cb16-9"><a href="#cb16-9"></a>  &quot;categoryIds&quot;: [</span>
+<span id="cb16-10"><a href="#cb16-10"></a>    &quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;,</span>
+<span id="cb16-11"><a href="#cb16-11"></a>    &quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span>
+<span id="cb16-12"><a href="#cb16-12"></a>  ]</span>
+<span id="cb16-13"><a href="#cb16-13"></a>}</span></code></pre></div>
       <ul>
-      <li><code>categoryIds</code> の UUID は、各自の <code>GET /api/categories</code>
-      のレスポンスに含まれる <code>id</code> に置き換えてください。</li>
+      <li><font color="deeppink"><b>注意</b></font>：<code>categoryIds</code> の UUID (上記の
+      <strong>第10行目</strong> と <strong>第11行目</strong>) は、各自の
+      <code>GET /api/categories</code> のレスポンスに含まれる <code>id</code>
+      に置き換えてください。</li>
       </ul>
       <h3 data-number="2.3.1" id="演習-10分"><span class="header-section-number">2.3.1</span> 演習
       (<i class="fa-solid fa-stopwatch"></i>10分)</h3>
       <p>次のような「<strong>誤った書式のJSON文字列</strong>」をボディに与え、<strong>500 Internal
       Server Error</strong> が返ることと、VS Code
       のターミナルにどのようなエラーメッセージが出力されるかを確認してください。</p>
-      <div class="sourceCode" id="cb16"
-      data-caption="書式に誤りのあるJSON: プロパティ名をダブルクォーテーションで囲んでいない"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb16-1"><a href="#cb16-1"></a><span class="fu">{</span></span>
-<span id="cb16-2"><a href="#cb16-2"></a>  <span class="er">title</span><span class="fu">:</span> <span class="st">&quot;投稿X&quot;</span><span class="fu">,</span></span>
-<span id="cb16-3"><a href="#cb16-3"></a>  <span class="er">content</span><span class="fu">:</span> <span class="st">&quot;投稿Xの本文。&lt;br/&gt;投稿Xの本文。投稿Xの本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb16-4"><a href="#cb16-4"></a>  <span class="er">coverImageURL</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
-<span id="cb16-5"><a href="#cb16-5"></a>  <span class="er">categoryIds</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb16-6"><a href="#cb16-6"></a>    <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="ot">,</span></span>
-<span id="cb16-7"><a href="#cb16-7"></a>    <span class="st">&quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span></span>
-<span id="cb16-8"><a href="#cb16-8"></a>  <span class="ot">]</span></span>
-<span id="cb16-9"><a href="#cb16-9"></a><span class="fu">}</span></span></code></pre></div>
       <div class="sourceCode" id="cb17"
-      data-caption="書式に誤りのあるJSON: 配列の末尾にカンマが付いている"><pre
+      data-caption="書式に誤りのあるJSON: プロパティ名をダブルクォーテーションで囲んでいない"><pre
       class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb17-1"><a href="#cb17-1"></a><span class="fu">{</span></span>
-<span id="cb17-2"><a href="#cb17-2"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿X&quot;</span><span class="fu">,</span></span>
-<span id="cb17-3"><a href="#cb17-3"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Xの本文。&lt;br/&gt;投稿Xの本文。投稿Xの本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb17-4"><a href="#cb17-4"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
-<span id="cb17-5"><a href="#cb17-5"></a>  <span class="dt">&quot;categoryIds&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb17-2"><a href="#cb17-2"></a>  <span class="er">title</span><span class="fu">:</span> <span class="st">&quot;投稿X&quot;</span><span class="fu">,</span></span>
+<span id="cb17-3"><a href="#cb17-3"></a>  <span class="er">content</span><span class="fu">:</span> <span class="st">&quot;投稿Xの本文。&lt;br/&gt;投稿Xの本文。投稿Xの本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb17-4"><a href="#cb17-4"></a>  <span class="er">coverImageURL</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
+<span id="cb17-5"><a href="#cb17-5"></a>  <span class="er">categoryIds</span><span class="fu">:</span> <span class="ot">[</span></span>
 <span id="cb17-6"><a href="#cb17-6"></a>    <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="ot">,</span></span>
-<span id="cb17-7"><a href="#cb17-7"></a>    <span class="st">&quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span><span class="ot">,</span></span>
+<span id="cb17-7"><a href="#cb17-7"></a>    <span class="st">&quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span></span>
 <span id="cb17-8"><a href="#cb17-8"></a>  <span class="ot">]</span></span>
 <span id="cb17-9"><a href="#cb17-9"></a><span class="fu">}</span></span></code></pre></div>
+      <div class="sourceCode" id="cb18"
+      data-caption="書式に誤りのあるJSON: 配列の末尾にカンマが付いている"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb18-1"><a href="#cb18-1"></a><span class="fu">{</span></span>
+<span id="cb18-2"><a href="#cb18-2"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿X&quot;</span><span class="fu">,</span></span>
+<span id="cb18-3"><a href="#cb18-3"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Xの本文。&lt;br/&gt;投稿Xの本文。投稿Xの本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb18-4"><a href="#cb18-4"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
+<span id="cb18-5"><a href="#cb18-5"></a>  <span class="dt">&quot;categoryIds&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb18-6"><a href="#cb18-6"></a>    <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="ot">,</span></span>
+<span id="cb18-7"><a href="#cb18-7"></a>    <span class="st">&quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span><span class="ot">,</span></span>
+<span id="cb18-8"><a href="#cb18-8"></a>  <span class="ot">]</span></span>
+<span id="cb18-9"><a href="#cb18-9"></a><span class="fu">}</span></span></code></pre></div>
       <div class="note type-senior">
-      <p><strong>EX: より高度でエレガントな実装✨</strong></p>
+      <p><strong>中級者向け: より高度でエレガントな実装✨</strong></p>
       <p>投稿記事とカテゴリを紐付ける「中間テーブルへのレコードの挿入」については、前回講義の<a
       href="lecture08.html#dbの初期データの作成">DBの初期データの作成</a>で示した
       <code>seed.ts</code> の <strong>第21行目</strong> から <strong>第23行目</strong> のように
-      <span class="masked">Prismaのリレーションを使用した一括作成機能</span>
+      <span class="masked">Prisma のリレーションを使用した一括作成機能</span>
       を利用することで、実行効率の良い実装ができます。</p>
-      <p>実装例は<a
-      href="codes/09/code02.ts">こちら<i class="fa-solid fa-person-chalkboard"></i></a>を参照してください。</p>
+      <p>実装例は <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code02.ts">こちら</a>
+      を参照してください。</p>
       <p>また、このように実装すると「<strong>カテゴリが存在することを事前確認せずに処理すること</strong>」が可能になります。投稿記事を作成する際に、存在しないカテゴリIDが与えられると、<strong>データベースの外部キー制約</strong>によってエラーが発生し、それを適切にハンドリングすることでステータスコード「400」を返すことができるようになります。</p>
       </div>
-      <h2 data-number="2.4" id="宿題-投稿記事-単体-を取得するウェブapiの実装"><span
-      class="header-section-number">2.4</span> 宿題⛄: 投稿記事 (単体)
-      を取得するウェブAPIの実装</h2>
-      <p><code>/api/posts/[id]</code> というエンドポイントに、単一の投稿記事を取得するウェブAPI
-      (<strong>GET Method</strong>に対応) を <strong>src/app/api/posts/[id]/route.ts</strong>
+      <h2 data-number="2.4" id="宿題-単一の投稿記事を取得するウェブapiの実装"><span
+      class="header-section-number">2.4</span> 宿題⛄: 単一の投稿記事を取得するウェブAPIの実装</h2>
+      <p><code>/api/posts/[id]</code>
+      というエンドポイントに対して、単一の投稿記事を取得するウェブAPI (<strong>GET
+      Method</strong>に対応) を <strong>src/app/api/posts/[id]/route.ts</strong>
       に実装してください。</p>
       <p>URLパスで与える <code>id</code>
       に一致する投稿記事が存在するときは、ステータスコード「<strong>200 OK</strong>」で以下のような
       JSON をレスポンスするようにしてください。</p>
-      <div class="sourceCode" id="cb18"
-      data-caption="GET /api/posts/[id] の 200 のレスポンス(例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb18-1"><a href="#cb18-1"></a><span class="fu">{</span></span>
-<span id="cb18-2"><a href="#cb18-2"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;58169a35-8f4c-4f62-b50b-876f254ef3a3&quot;</span><span class="fu">,</span></span>
-<span id="cb18-3"><a href="#cb18-3"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1&quot;</span><span class="fu">,</span></span>
-<span id="cb18-4"><a href="#cb18-4"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1の本文。&lt;br/&gt;投稿1の本文。投稿1の本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb18-5"><a href="#cb18-5"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">,</span></span>
-<span id="cb18-6"><a href="#cb18-6"></a>  <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.720Z&quot;</span><span class="fu">,</span></span>
-<span id="cb18-7"><a href="#cb18-7"></a>  <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.720Z&quot;</span><span class="fu">,</span></span>
-<span id="cb18-8"><a href="#cb18-8"></a>  <span class="dt">&quot;categories&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb18-9"><a href="#cb18-9"></a>    <span class="fu">{</span></span>
-<span id="cb18-10"><a href="#cb18-10"></a>      <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb18-11"><a href="#cb18-11"></a>        <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;ad28ee69-359f-4d66-aaea-1680c97347b8&quot;</span><span class="fu">,</span></span>
-<span id="cb18-12"><a href="#cb18-12"></a>        <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ1&quot;</span></span>
-<span id="cb18-13"><a href="#cb18-13"></a>      <span class="fu">}</span></span>
-<span id="cb18-14"><a href="#cb18-14"></a>    <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb18-15"><a href="#cb18-15"></a>    <span class="fu">{</span></span>
-<span id="cb18-16"><a href="#cb18-16"></a>      <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb18-17"><a href="#cb18-17"></a>        <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;f6a99736-ad29-493b-8323-c3b10c6390c2&quot;</span><span class="fu">,</span></span>
-<span id="cb18-18"><a href="#cb18-18"></a>        <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ2&quot;</span></span>
-<span id="cb18-19"><a href="#cb18-19"></a>      <span class="fu">}</span></span>
-<span id="cb18-20"><a href="#cb18-20"></a>    <span class="fu">}</span></span>
-<span id="cb18-21"><a href="#cb18-21"></a>  <span class="ot">]</span></span>
-<span id="cb18-22"><a href="#cb18-22"></a><span class="fu">}</span></span></code></pre></div>
-      <p>また、<code>id</code>
-      に一致する<strong>投稿記事が存在しなかったとき</strong>は、ステータスコード「<strong>404 Not
-      Found</strong>」で以下のような JSON をレスポンスするようにしてください。</p>
       <div class="sourceCode" id="cb19"
-      data-caption="GET /api/posts/[id] の 404 のレスポンス(例)"><pre
+      data-caption="GET /api/posts/[id] の 200 のレスポンス(例)"><pre
       class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb19-1"><a href="#cb19-1"></a><span class="fu">{</span></span>
-<span id="cb19-2"><a href="#cb19-2"></a>  <span class="dt">&quot;error&quot;</span><span class="fu">:</span> <span class="st">&quot;id=&#39;0120-00-9696&#39;の投稿記事は見つかりませんでした&quot;</span></span>
-<span id="cb19-3"><a href="#cb19-3"></a><span class="fu">}</span></span></code></pre></div>
+<span id="cb19-2"><a href="#cb19-2"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;58169a35-8f4c-4f62-b50b-876f254ef3a3&quot;</span><span class="fu">,</span></span>
+<span id="cb19-3"><a href="#cb19-3"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1&quot;</span><span class="fu">,</span></span>
+<span id="cb19-4"><a href="#cb19-4"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿1の本文。&lt;br/&gt;投稿1の本文。投稿1の本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb19-5"><a href="#cb19-5"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">,</span></span>
+<span id="cb19-6"><a href="#cb19-6"></a>  <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.720Z&quot;</span><span class="fu">,</span></span>
+<span id="cb19-7"><a href="#cb19-7"></a>  <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.720Z&quot;</span><span class="fu">,</span></span>
+<span id="cb19-8"><a href="#cb19-8"></a>  <span class="dt">&quot;categories&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb19-9"><a href="#cb19-9"></a>    <span class="fu">{</span></span>
+<span id="cb19-10"><a href="#cb19-10"></a>      <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb19-11"><a href="#cb19-11"></a>        <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;ad28ee69-359f-4d66-aaea-1680c97347b8&quot;</span><span class="fu">,</span></span>
+<span id="cb19-12"><a href="#cb19-12"></a>        <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ1&quot;</span></span>
+<span id="cb19-13"><a href="#cb19-13"></a>      <span class="fu">}</span></span>
+<span id="cb19-14"><a href="#cb19-14"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb19-15"><a href="#cb19-15"></a>    <span class="fu">{</span></span>
+<span id="cb19-16"><a href="#cb19-16"></a>      <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb19-17"><a href="#cb19-17"></a>        <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;f6a99736-ad29-493b-8323-c3b10c6390c2&quot;</span><span class="fu">,</span></span>
+<span id="cb19-18"><a href="#cb19-18"></a>        <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ2&quot;</span></span>
+<span id="cb19-19"><a href="#cb19-19"></a>      <span class="fu">}</span></span>
+<span id="cb19-20"><a href="#cb19-20"></a>    <span class="fu">}</span></span>
+<span id="cb19-21"><a href="#cb19-21"></a>  <span class="ot">]</span></span>
+<span id="cb19-22"><a href="#cb19-22"></a><span class="fu">}</span></span></code></pre></div>
+      <p>また、パラメータプレースホルダで指定した <strong>id</strong>
+      に一致するような<strong>投稿記事が存在しなかったとき</strong>は、ステータスコード「<strong>404
+      Not Found</strong>」で以下のような JSON をレスポンスするようにしてください。</p>
+      <div class="sourceCode" id="cb20"
+      data-caption="GET /api/posts/[id] の 404 のレスポンス(例)"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb20-1"><a href="#cb20-1"></a><span class="fu">{</span></span>
+<span id="cb20-2"><a href="#cb20-2"></a>  <span class="dt">&quot;error&quot;</span><span class="fu">:</span> <span class="st">&quot;id=&#39;0120-00-9696&#39;の投稿記事は見つかりませんでした&quot;</span></span>
+<span id="cb20-3"><a href="#cb20-3"></a><span class="fu">}</span></span></code></pre></div>
       <ul>
       <li>URLパスの<strong>パラメータプレースホルダ</strong> <code>[id]</code>
-      の処理については、前回講義の<a
-      href="lecture08.html#カテゴリを削除するウェブapiの実装">こちら</a>を参考にしてください。</li>
+      の処理については、前回講義の <a
+      href="lecture08.html#カテゴリを削除するウェブapiの実装">こちら</a> を参考にしてください。</li>
       <li>ルートハンドラの第2引数で <code>params</code> を
       <code>Promise&lt;{ id: string }&gt;</code> として受け取り、<code>await</code> して
       <code>id</code> を取り出してください。動作確認には、各自の <code>GET /api/posts</code>
@@ -821,12 +877,15 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <code>null</code> が返されます)。</li>
       </ul></li>
       </ul>
-      <p>どうしても実装できないときは<a
-      href="codes/09/code03.ts">こちら<i class="fa-solid fa-person-chalkboard"></i></a>を参考にしてください。</p>
+      <div class="balloon char-01 face-04 tone-blue">
+      <p>どうしても実装できないときは <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code03.ts">こちら</a>
+      を参考にしてください。</p>
+      </div>
       <h2 data-number="2.5" id="宿題-投稿記事を削除するウェブapiの実装"><span
       class="header-section-number">2.5</span> 宿題⛄: 投稿記事を削除するウェブAPIの実装</h2>
       <p><code>/api/admin/posts/[id]</code>
-      というエンドポイントに、<strong>「投稿記事」を削除するウェブAPI</strong> (<strong>DELETE
+      というエンドポイントに対して、<strong>「投稿記事」を削除するウェブAPI</strong> (<strong>DELETE
       Method</strong> に対応) を <strong>src/app/api/admin/posts/[id]/route.ts</strong>
       に実装してください。実装にあたっては、前回講義の<a
       href="lecture08.html#カテゴリを削除するウェブapiの実装">カテゴリ削除のAPI</a>を参考にしてください。</p>
@@ -836,20 +895,19 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       </ul>
       <div class="note type-tips">
       <p><strong>中間テーブルのレコードの削除について</strong></p>
-      <p>前回講義において <strong>中間テーブル</strong> (<code>PostCategory</code>) は<a
-      href="codes/09/schema.prisma">schema.prisma <i class="fa-solid fa-person-chalkboard"></i></a>
-      のなかで次のように定義しました。</p>
-      <div class="sourceCode" id="cb20" data-caption="prisma/schema.prisma 抜粋"
-      data-startFrom="37"><pre class="sourceCode numberSource text numberLines"><code class="sourceCode" style="counter-reset: source-line 36;"><span id="cb20-37"><a href="#cb20-37"></a>// 投稿記事とカテゴリを紐づける中間テーブル</span>
-<span id="cb20-38"><a href="#cb20-38"></a>model PostCategory {</span>
-<span id="cb20-39"><a href="#cb20-39"></a>  id          String @id @default(uuid())</span>
-<span id="cb20-40"><a href="#cb20-40"></a>  postId      String</span>
-<span id="cb20-41"><a href="#cb20-41"></a>  categoryId  String</span>
-<span id="cb20-42"><a href="#cb20-42"></a>  createdAt   DateTime @default(now())</span>
-<span id="cb20-43"><a href="#cb20-43"></a>  updatedAt   DateTime @updatedAt</span>
-<span id="cb20-44"><a href="#cb20-44"></a>  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)</span>
-<span id="cb20-45"><a href="#cb20-45"></a>  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)</span>
-<span id="cb20-46"><a href="#cb20-46"></a>}</span></code></pre></div>
+      <p>前回講義において <strong>中間テーブル</strong> ( <strong>PostCategory</strong>) は
+      <strong>prisma/schema.prisma</strong> のなかで次のように定義しました。</p>
+      <div class="sourceCode" id="cb21" data-caption="prisma/schema.prisma 抜粋"
+      data-startFrom="37"><pre class="sourceCode numberSource text numberLines"><code class="sourceCode" style="counter-reset: source-line 36;"><span id="cb21-37"><a href="#cb21-37"></a>// 投稿記事とカテゴリを紐づける中間テーブル</span>
+<span id="cb21-38"><a href="#cb21-38"></a>model PostCategory {</span>
+<span id="cb21-39"><a href="#cb21-39"></a>  id          String @id @default(uuid())</span>
+<span id="cb21-40"><a href="#cb21-40"></a>  postId      String</span>
+<span id="cb21-41"><a href="#cb21-41"></a>  categoryId  String</span>
+<span id="cb21-42"><a href="#cb21-42"></a>  createdAt   DateTime @default(now())</span>
+<span id="cb21-43"><a href="#cb21-43"></a>  updatedAt   DateTime @updatedAt</span>
+<span id="cb21-44"><a href="#cb21-44"></a>  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)</span>
+<span id="cb21-45"><a href="#cb21-45"></a>  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)</span>
+<span id="cb21-46"><a href="#cb21-46"></a>}</span></code></pre></div>
       <p>この設定のうち、<strong>投稿記事の削除</strong>に関連して重要になってくるのが
       <strong>第45行目</strong> の <code>onDelete: Cascade</code>
       というオプションです。このオプションは <span
@@ -863,7 +921,7 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <th>id</th>
       <th>title</th>
       <th>content</th>
-      <th>created_at</th>
+      <th>createdAt</th>
       </tr>
       </thead>
       <tbody>
@@ -939,8 +997,8 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       </tr>
       </tbody>
       </table>
-      <p><code>Post</code> テーブルから id = <code>p-002</code>
-      のレコードを削除すると、<strong>それに連動して</strong> <code>PostCategory</code>
+      <p><strong>Post</strong> テーブルから <code>id = p-002</code>
+      のレコードを削除すると、<strong>それに連動して</strong> <strong>PostCategory</strong>
       テーブルのなかの関連レコードも次のように<strong>自動削除</strong>されるというオプションになります。</p>
       <p><strong>■ PostCategory テーブル</strong> (Postテーブルから <code>p-002</code>
       のレコードを削除した後 )</p>
@@ -969,28 +1027,31 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <p>中間テーブルのレコードには、以上のような <code>onDelete: Cascade</code>
       が設定されているため、「投稿記事の削除」に際して <span
       class="masked">中間テーブルのレコードに対する明示的な削除処理</span> は不要です。</p>
-      <p>なお、この連動削除は「<strong>単方向</strong>」のものなので、<code>PostCategory</code>
-      のレコードを削除しても、<code>Post</code> や <code>Category</code>
-      のレコードが削除されるようなことは<strong>ありません</strong>。</p>
+      <p>なお、この連動削除は「<strong>単方向</strong>」のものなので、<strong>PostCategory</strong>
+      テーブルのレコードを削除しても、<strong>Post</strong> テーブルや <strong>Category</strong>
+      テーブルのレコードが削除されるようなことは<strong>ありません</strong>。</p>
       </div>
       <p><code>DELETE /api/admin/posts/[id]</code> で、<code>id</code>
       に一致する投稿記事が「<strong>削除できたとき</strong>」は、ステータスコード「<strong>200
       OK</strong>」で以下のような JSON をレスポンスするようにしてください。</p>
-      <div class="sourceCode" id="cb21"
+      <div class="sourceCode" id="cb22"
       data-caption="DELETE /api/admin/posts/[id] の 200 のレスポンス(例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb21-1"><a href="#cb21-1"></a><span class="fu">{</span></span>
-<span id="cb21-2"><a href="#cb21-2"></a>  <span class="dt">&quot;msg&quot;</span><span class="fu">:</span> <span class="st">&quot;「投稿X」を削除しました。&quot;</span></span>
-<span id="cb21-3"><a href="#cb21-3"></a><span class="fu">}</span></span></code></pre></div>
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb22-1"><a href="#cb22-1"></a><span class="fu">{</span></span>
+<span id="cb22-2"><a href="#cb22-2"></a>  <span class="dt">&quot;msg&quot;</span><span class="fu">:</span> <span class="st">&quot;「投稿X」を削除しました。&quot;</span></span>
+<span id="cb22-3"><a href="#cb22-3"></a><span class="fu">}</span></span></code></pre></div>
       <p>また、id
       に一致する投稿記事が存在しないなどの理由で「<strong>削除できなかったとき</strong>」は、ステータスコード「<strong>500
       Internal Server Error</strong>」で以下の JSON をレスポンスするようにしてください。</p>
-      <div class="sourceCode" id="cb22"
+      <div class="sourceCode" id="cb23"
       data-caption="DELETE /api/admin/posts/[id] の 500 のレスポンス(例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb22-1"><a href="#cb22-1"></a><span class="fu">{</span></span>
-<span id="cb22-2"><a href="#cb22-2"></a>  <span class="dt">&quot;error&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿記事の削除に失敗しました&quot;</span></span>
-<span id="cb22-3"><a href="#cb22-3"></a><span class="fu">}</span></span></code></pre></div>
-      <p>どうしても実装できないときは<a
-      href="codes/09/code04.ts">こちら<i class="fa-solid fa-person-chalkboard"></i></a>を参考にしてください。</p>
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb23-1"><a href="#cb23-1"></a><span class="fu">{</span></span>
+<span id="cb23-2"><a href="#cb23-2"></a>  <span class="dt">&quot;error&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿記事の削除に失敗しました&quot;</span></span>
+<span id="cb23-3"><a href="#cb23-3"></a><span class="fu">}</span></span></code></pre></div>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>どうしても実装できないときは <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code04.ts">こちら</a>
+      を参考にしてください。</p>
+      </div>
       <h2 data-number="2.6" id="宿題-投稿記事の内容を変更-更新-するウェブapiの実装"><span
       class="header-section-number">2.6</span> 宿題⛄: 投稿記事の内容を変更 (更新)
       するウェブAPIの実装</h2>
@@ -1001,38 +1062,38 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       となります。<code>DELETE</code> 関数を記述したファイルのなかに <code>PUT</code>
       関数を実装してください。</p>
       <p>PUTリクエストのボディは、POSTメソッドと同じ形式のJSONデータを想定してください。</p>
-      <div class="sourceCode" id="cb23"
+      <div class="sourceCode" id="cb24"
       data-caption="PUT /api/admin/posts/[id] へのリクエストのボディ(例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb23-1"><a href="#cb23-1"></a><span class="fu">{</span></span>
-<span id="cb23-2"><a href="#cb23-2"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Z&quot;</span><span class="fu">,</span></span>
-<span id="cb23-3"><a href="#cb23-3"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Zの本文。&lt;br/&gt;投稿Zの本文。投稿Zの本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb23-4"><a href="#cb23-4"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
-<span id="cb23-5"><a href="#cb23-5"></a>  <span class="dt">&quot;categoryIds&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb23-6"><a href="#cb23-6"></a>    <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="ot">,</span></span>
-<span id="cb23-7"><a href="#cb23-7"></a>    <span class="st">&quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span></span>
-<span id="cb23-8"><a href="#cb23-8"></a>  <span class="ot">]</span></span>
-<span id="cb23-9"><a href="#cb23-9"></a><span class="fu">}</span></span></code></pre></div>
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb24-1"><a href="#cb24-1"></a><span class="fu">{</span></span>
+<span id="cb24-2"><a href="#cb24-2"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Z&quot;</span><span class="fu">,</span></span>
+<span id="cb24-3"><a href="#cb24-3"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Zの本文。&lt;br/&gt;投稿Zの本文。投稿Zの本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb24-4"><a href="#cb24-4"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
+<span id="cb24-5"><a href="#cb24-5"></a>  <span class="dt">&quot;categoryIds&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb24-6"><a href="#cb24-6"></a>    <span class="st">&quot;d3e10601-3cfa-48f3-9ede-886647a1063b&quot;</span><span class="ot">,</span></span>
+<span id="cb24-7"><a href="#cb24-7"></a>    <span class="st">&quot;5a8d8365-e435-4ed4-a05e-34237c1b2ff0&quot;</span></span>
+<span id="cb24-8"><a href="#cb24-8"></a>  <span class="ot">]</span></span>
+<span id="cb24-9"><a href="#cb24-9"></a><span class="fu">}</span></span></code></pre></div>
       <p>データベースに <code>id</code>
       に一致する投稿記事が存在し「<strong>内容を変更できたとき</strong>」は、ステータスコード「<strong>200
       OK</strong>」で以下のようなJSONデータ (更新された内容)
       をレスポンスするようにしてください。カテゴリの情報は不要です。</p>
-      <div class="sourceCode" id="cb24"
+      <div class="sourceCode" id="cb25"
       data-caption="PUT /api/admin/posts/[id] の 200 のレスポンス(例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb24-1"><a href="#cb24-1"></a><span class="fu">{</span></span>
-<span id="cb24-2"><a href="#cb24-2"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;0d2f8c7e-08c4-4aa5-8ed7-a46d9a1ef3be&quot;</span><span class="fu">,</span></span>
-<span id="cb24-3"><a href="#cb24-3"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Z&quot;</span><span class="fu">,</span></span>
-<span id="cb24-4"><a href="#cb24-4"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Zの本文。&lt;br/&gt;投稿Zの本文。投稿Zの本文。&quot;</span><span class="fu">,</span></span>
-<span id="cb24-5"><a href="#cb24-5"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
-<span id="cb24-6"><a href="#cb24-6"></a>  <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-10T08:51:42.829Z&quot;</span><span class="fu">,</span></span>
-<span id="cb24-7"><a href="#cb24-7"></a>  <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-11T05:33:45.884Z&quot;</span></span>
-<span id="cb24-8"><a href="#cb24-8"></a><span class="fu">}</span></span></code></pre></div>
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb25-1"><a href="#cb25-1"></a><span class="fu">{</span></span>
+<span id="cb25-2"><a href="#cb25-2"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;0d2f8c7e-08c4-4aa5-8ed7-a46d9a1ef3be&quot;</span><span class="fu">,</span></span>
+<span id="cb25-3"><a href="#cb25-3"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Z&quot;</span><span class="fu">,</span></span>
+<span id="cb25-4"><a href="#cb25-4"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿Zの本文。&lt;br/&gt;投稿Zの本文。投稿Zの本文。&quot;</span><span class="fu">,</span></span>
+<span id="cb25-5"><a href="#cb25-5"></a>  <span class="dt">&quot;coverImageURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://....&quot;</span><span class="fu">,</span></span>
+<span id="cb25-6"><a href="#cb25-6"></a>  <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-10T08:51:42.829Z&quot;</span><span class="fu">,</span></span>
+<span id="cb25-7"><a href="#cb25-7"></a>  <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-11T05:33:45.884Z&quot;</span></span>
+<span id="cb25-8"><a href="#cb25-8"></a><span class="fu">}</span></span></code></pre></div>
       <p>「<strong>内容を変更できなかったとき</strong>」は、ステータスコード「<strong>500 Internal
       Server Error</strong>」で以下のJSONデータをレスポンスするようにしてください。</p>
-      <div class="sourceCode" id="cb25"
+      <div class="sourceCode" id="cb26"
       data-caption="PUT /api/admin/posts/[id] の 500 のレスポンス(例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb25-1"><a href="#cb25-1"></a><span class="fu">{</span></span>
-<span id="cb25-2"><a href="#cb25-2"></a>  <span class="dt">&quot;error&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿記事の変更に失敗しました&quot;</span></span>
-<span id="cb25-3"><a href="#cb25-3"></a><span class="fu">}</span></span></code></pre></div>
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb26-1"><a href="#cb26-1"></a><span class="fu">{</span></span>
+<span id="cb26-2"><a href="#cb26-2"></a>  <span class="dt">&quot;error&quot;</span><span class="fu">:</span> <span class="st">&quot;投稿記事の変更に失敗しました&quot;</span></span>
+<span id="cb26-3"><a href="#cb26-3"></a><span class="fu">}</span></span></code></pre></div>
       <p>実装に際しては次のことに注意してください。</p>
       <ul>
       <li><code>prisma.post.update</code> の <code>data.categories</code> に
@@ -1050,184 +1111,188 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <p>httpYac のコード例です。<code>@post_id</code> は各自の
       <code>GET /api/posts</code>、<code>categoryIds</code> は <code>GET /api/categories</code>
       のレスポンスに含まれる <code>id</code> に置き換えてください。</p>
-      <div class="sourceCode" id="cb26"
+      <div class="sourceCode" id="cb27"
       data-caption="devtools/httpyac/LocalApi.http (抜粋・例)"><pre
-      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb26-1"><a href="#cb26-1"></a>### 投稿記事の更新</span>
-<span id="cb26-2"><a href="#cb26-2"></a>@post_id = d1e9ff60-2f17-419a-bacd-ee54cd741484</span>
-<span id="cb26-3"><a href="#cb26-3"></a>PUT http://localhost:3000/api/admin/posts/{{post_id}}</span>
-<span id="cb26-4"><a href="#cb26-4"></a>Content-Type: application/json</span>
-<span id="cb26-5"><a href="#cb26-5"></a></span>
-<span id="cb26-6"><a href="#cb26-6"></a>{</span>
-<span id="cb26-7"><a href="#cb26-7"></a>  &quot;title&quot;: &quot;投稿Z&quot;,</span>
-<span id="cb26-8"><a href="#cb26-8"></a>  &quot;content&quot;: &quot;投稿Zの本文。&lt;br/&gt;投稿Zの本文。投稿Zの本文。&quot;,</span>
-<span id="cb26-9"><a href="#cb26-9"></a>  &quot;coverImageURL&quot;: &quot;https://....&quot;,</span>
-<span id="cb26-10"><a href="#cb26-10"></a>  &quot;categoryIds&quot;: [</span>
-<span id="cb26-11"><a href="#cb26-11"></a>    &quot;51f8302e-6296-4f1b-bc1c-c65fedc1850b&quot;,</span>
-<span id="cb26-12"><a href="#cb26-12"></a>    &quot;cc8cd654-7f15-4bea-8ab5-38e94a2ed8ea&quot;</span>
-<span id="cb26-13"><a href="#cb26-13"></a>  ]</span>
-<span id="cb26-14"><a href="#cb26-14"></a>}</span></code></pre></div>
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb27-1"><a href="#cb27-1"></a>### 投稿記事の更新</span>
+<span id="cb27-2"><a href="#cb27-2"></a>@post_id = d1e9ff60-2f17-419a-bacd-ee54cd741484</span>
+<span id="cb27-3"><a href="#cb27-3"></a>PUT http://localhost:3000/api/admin/posts/{{post_id}}</span>
+<span id="cb27-4"><a href="#cb27-4"></a>Content-Type: application/json</span>
+<span id="cb27-5"><a href="#cb27-5"></a></span>
+<span id="cb27-6"><a href="#cb27-6"></a>{</span>
+<span id="cb27-7"><a href="#cb27-7"></a>  &quot;title&quot;: &quot;投稿Z&quot;,</span>
+<span id="cb27-8"><a href="#cb27-8"></a>  &quot;content&quot;: &quot;投稿Zの本文。&lt;br/&gt;投稿Zの本文。投稿Zの本文。&quot;,</span>
+<span id="cb27-9"><a href="#cb27-9"></a>  &quot;coverImageURL&quot;: &quot;https://w1980.blob.core.windows.net/pg3/cover-img-red.jpg&quot;,</span>
+<span id="cb27-10"><a href="#cb27-10"></a>  &quot;categoryIds&quot;: [</span>
+<span id="cb27-11"><a href="#cb27-11"></a>    &quot;51f8302e-6296-4f1b-bc1c-c65fedc1850b&quot;,</span>
+<span id="cb27-12"><a href="#cb27-12"></a>    &quot;cc8cd654-7f15-4bea-8ab5-38e94a2ed8ea&quot;</span>
+<span id="cb27-13"><a href="#cb27-13"></a>  ]</span>
+<span id="cb27-14"><a href="#cb27-14"></a>}</span></code></pre></div>
       </div>
-      <p><strong>(プロンプト例)</strong></p>
-      <blockquote>
-      <p>RDBにおけるトランザクションの概念について教えてください。</p>
-      </blockquote>
-      <blockquote>
-      <p>Prisma
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>どうしても実装できないときは <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code05.ts">こちら</a>
+      を参考にしてください。</p>
+      </div>
+      <div class="prompts">
+      <ul>
+      <li>RDBにおけるトランザクションの概念について教えてください。</li>
+      <li>Prisma
       でトランザクションを使う方法を解説してください。投稿記事とカテゴリが「多対多」の関係になっているブログデータで更新
-      (UPDATE) を実行するケースを題材に解説してください。</p>
-      </blockquote>
-      <p>どうしても実装できないときは<a
-      href="codes/09/code05.ts">こちら<i class="fa-solid fa-person-chalkboard"></i></a>を参考にしてください。</p>
+      (UPDATE) を実行するケースを題材に解説してください。</li>
+      </ul>
+      </div>
       <h2 data-number="2.7" id="情報の整理-apiリストとサイトマップ"><span
       class="header-section-number">2.7</span> 情報の整理: APIリストとサイトマップ</h2>
-      <p>宿題を含めてここまでの実装を終えると、次のような <strong>9件のウェブAPI</strong>
+      <p>宿題 (<a href="#宿題-単一の投稿記事を取得するウェブapiの実装">1</a>, <a
+      href="#宿題-投稿記事を削除するウェブapiの実装">2</a>, <a
+      href="#宿題-投稿記事の内容を変更-更新-するウェブapiの実装">3</a>)
+      を含めてここまでの実装を終えると、次のような <strong>9 件のウェブAPI</strong>
       が利用可能な状態になっているはずです。</p>
       <table>
       <thead>
       <tr>
       <th>エンドポイント</th>
-      <th>HTTP<br>Method</th>
+      <th style="text-align: center;">HTTP<br>Method</th>
       <th>処理</th>
-      <th>管理者<br>権限</th>
-      <th>リクエスト<br>ボディ</th>
+      <th style="text-align: center;">管理者<br>権限</th>
+      <th style="text-align: center;">リクエスト<br>ボディ</th>
       <th></th>
       </tr>
       </thead>
       <tbody>
       <tr>
       <td>/api/categories</td>
-      <td>GET</td>
+      <td style="text-align: center;">GET</td>
       <td>カテゴリの一覧を取得する</td>
-      <td></td>
-      <td></td>
+      <td style="text-align: center;"></td>
+      <td style="text-align: center;"></td>
       <td>第08回講義</td>
       </tr>
       <tr>
       <td>/api/admin/categories</td>
-      <td>POST</td>
+      <td style="text-align: center;">POST</td>
       <td>カテゴリを追加する</td>
-      <td>必要</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
+      <td style="text-align: center;">必要</td>
       <td>第08回講義</td>
       </tr>
       <tr>
       <td>/api/admin/categories/[id]</td>
-      <td>PUT</td>
+      <td style="text-align: center;">PUT</td>
       <td>カテゴリの名前を変更する</td>
-      <td>必要</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
+      <td style="text-align: center;">必要</td>
       <td>第08回講義</td>
       </tr>
       <tr>
       <td>/api/admin/categories/[id]</td>
-      <td>DELETE</td>
+      <td style="text-align: center;">DELETE</td>
       <td>カテゴリを削除する</td>
-      <td>必要</td>
-      <td></td>
+      <td style="text-align: center;">必要</td>
+      <td style="text-align: center;"></td>
       <td>第08回講義</td>
       </tr>
       <tr>
       <td>/api/posts</td>
-      <td>GET</td>
+      <td style="text-align: center;">GET</td>
       <td>投稿記事の一覧を取得する</td>
-      <td></td>
-      <td></td>
+      <td style="text-align: center;"></td>
+      <td style="text-align: center;"></td>
       <td>第09回講義</td>
       </tr>
       <tr>
       <td>/api/posts/[id]</td>
-      <td>GET</td>
+      <td style="text-align: center;">GET</td>
       <td>投稿記事 (単体) を取得する</td>
-      <td></td>
-      <td></td>
+      <td style="text-align: center;"></td>
+      <td style="text-align: center;"></td>
       <td><strong>宿題</strong>⛄ (課題2)</td>
       </tr>
       <tr>
       <td>/api/admin/posts</td>
-      <td>POST</td>
+      <td style="text-align: center;">POST</td>
       <td>投稿記事を追加する</td>
-      <td>必要</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
+      <td style="text-align: center;">必要</td>
       <td>第09回講義</td>
       </tr>
       <tr>
       <td>/api/admin/posts/[id]</td>
-      <td>PUT</td>
+      <td style="text-align: center;">PUT</td>
       <td>投稿記事の内容を変更 (編集) する</td>
-      <td>必要</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
+      <td style="text-align: center;">必要</td>
       <td><strong>宿題</strong>⛄ (課題2)</td>
       </tr>
       <tr>
       <td>/api/admin/posts/[id]</td>
-      <td>DELETE</td>
+      <td style="text-align: center;">DELETE</td>
       <td>投稿記事を削除する</td>
-      <td>必要</td>
-      <td></td>
+      <td style="text-align: center;">必要</td>
+      <td style="text-align: center;"></td>
       <td><strong>宿題</strong>⛄ (課題2)</td>
       </tr>
       </tbody>
       </table>
       <h2 data-number="2.8" id="ふたたびフロントエンド開発に"><span
       class="header-section-number">2.8</span> ふたたびフロントエンド開発に…</h2>
-      <p>ウェブAPIを利用する形で、次のようなフロントエンド開発
-      (<strong>Reactによるウェブ画面の設計・構築</strong>)
-      を進めていきます。なお、<strong>宿題</strong>⛄
+      <p>ウェブAPIを利用する形で、次のようなフロントエンド開発 (<strong>React
+      によるウェブ画面の設計・構築</strong>) を進めていきます。なお、<strong>宿題</strong>⛄
       の部分が<strong>まだ完了していなくても着手することが可能</strong>です。</p>
       <table>
       <thead>
       <tr>
       <th>URL</th>
       <th>処理</th>
-      <th>管理者権限</th>
+      <th style="text-align: center;">管理者権限</th>
       </tr>
       </thead>
       <tbody>
       <tr>
       <td>/</td>
       <td>投稿記事の一覧表示 <font size="-1">(<strong>実装済み・但し要修正</strong>)</font></td>
-      <td></td>
+      <td style="text-align: center;"></td>
       </tr>
       <tr>
       <td>/about</td>
       <td>制作者プロフィール<br>このサイトについて
       <font size="-1">(<strong>実装済み</strong>)</font></td>
-      <td></td>
+      <td style="text-align: center;"></td>
       </tr>
       <tr>
       <td>/posts/[id]</td>
       <td>投稿記事の詳細表示 <font size="-1">(<strong>実装済み・但し要修正</strong>)</font></td>
-      <td></td>
+      <td style="text-align: center;"></td>
       </tr>
       <tr>
       <td>/admin/posts</td>
       <td>投稿記事の一覧表示<br>編集ページへのリンク、削除機能 (オプション)</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
       </tr>
       <tr>
       <td>/admin/posts/new</td>
       <td>投稿記事の新規作成</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
       </tr>
       <tr>
       <td>/admin/posts/[id]</td>
       <td>投稿記事の編集 (削除を含む)</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
       </tr>
       <tr>
       <td>/admin/categories</td>
       <td>カテゴリの一覧表示<br>編集ページへのリンク、削除機能 (オプション)</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
       </tr>
       <tr>
       <td>/admin/categories/new</td>
       <td>カテゴリの新規作成</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
       </tr>
       <tr>
       <td>/admin/categories/[id]</td>
       <td>カテゴリの編集 (削除を含む)</td>
-      <td>必要</td>
+      <td style="text-align: center;">必要</td>
       </tr>
       </tbody>
       </table>
@@ -1273,56 +1338,59 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       </table>
       <p>念のために <code>/api/categories</code>
       のレスポンスが、次のような形式のJSONになっていることを <strong>httpYac</strong>
-      から確認しておいてください。もし、形式が違っていれば、前回の<a
-      href="lecture08.html#カテゴリの一覧を取得するウェブapiの実装">講義資料</a>を参照して修正しておいてください。</p>
-      <div class="sourceCode" id="cb27" data-caption="GET /api/categories のレスポンス (例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb27-1"><a href="#cb27-1"></a><span class="ot">[</span></span>
-<span id="cb27-2"><a href="#cb27-2"></a>  <span class="fu">{</span></span>
-<span id="cb27-3"><a href="#cb27-3"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;db450dc7-a73b-4311-8b70-3af652efd144&quot;</span><span class="fu">,</span></span>
-<span id="cb27-4"><a href="#cb27-4"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ4&quot;</span><span class="fu">,</span></span>
-<span id="cb27-5"><a href="#cb27-5"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.713Z&quot;</span><span class="fu">,</span></span>
-<span id="cb27-6"><a href="#cb27-6"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.713Z&quot;</span></span>
-<span id="cb27-7"><a href="#cb27-7"></a>  <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb27-8"><a href="#cb27-8"></a>  <span class="er">//</span> <span class="er">...略...</span></span>
-<span id="cb27-9"><a href="#cb27-9"></a>  <span class="fu">{</span></span>
-<span id="cb27-10"><a href="#cb27-10"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;ad28ee69-359f-4d66-aaea-1680c97347b8&quot;</span><span class="fu">,</span></span>
-<span id="cb27-11"><a href="#cb27-11"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ1&quot;</span><span class="fu">,</span></span>
-<span id="cb27-12"><a href="#cb27-12"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.695Z&quot;</span><span class="fu">,</span></span>
-<span id="cb27-13"><a href="#cb27-13"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.695Z&quot;</span></span>
-<span id="cb27-14"><a href="#cb27-14"></a>  <span class="fu">}</span></span>
-<span id="cb27-15"><a href="#cb27-15"></a><span class="ot">]</span></span></code></pre></div>
-      <p>また、カテゴリを新規作成 (追加) するための API (<code>/api/admin/categories</code>)
-      は、次のようなリクエストボディを受付けることを確認しておいてください。問題があれば、前回の<a
-      href="lecture08.html#カテゴリを追加するウェブapiの実装-コードの解説">講義資料</a>を参照して修正してください。</p>
+      から確認しておいてください。もし、形式が違っていれば、前回の <a
+      href="lecture08.html#カテゴリの一覧を取得するウェブapiの実装">講義資料</a>
+      を参照して修正しておいてください。</p>
       <div class="sourceCode" id="cb28"
+      data-caption="GET /api/categories のレスポンス (一部抜粋)"><pre
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb28-1"><a href="#cb28-1"></a><span class="ot">[</span></span>
+<span id="cb28-2"><a href="#cb28-2"></a>  <span class="fu">{</span></span>
+<span id="cb28-3"><a href="#cb28-3"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;db450dc7-a73b-4311-8b70-3af652efd144&quot;</span><span class="fu">,</span></span>
+<span id="cb28-4"><a href="#cb28-4"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ4&quot;</span><span class="fu">,</span></span>
+<span id="cb28-5"><a href="#cb28-5"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.713Z&quot;</span><span class="fu">,</span></span>
+<span id="cb28-6"><a href="#cb28-6"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.713Z&quot;</span></span>
+<span id="cb28-7"><a href="#cb28-7"></a>  <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb28-8"><a href="#cb28-8"></a>  <span class="fu">{</span></span>
+<span id="cb28-9"><a href="#cb28-9"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;ad28ee69-359f-4d66-aaea-1680c97347b8&quot;</span><span class="fu">,</span></span>
+<span id="cb28-10"><a href="#cb28-10"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ1&quot;</span><span class="fu">,</span></span>
+<span id="cb28-11"><a href="#cb28-11"></a>    <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.695Z&quot;</span><span class="fu">,</span></span>
+<span id="cb28-12"><a href="#cb28-12"></a>    <span class="dt">&quot;updatedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-08T12:00:42.695Z&quot;</span></span>
+<span id="cb28-13"><a href="#cb28-13"></a>  <span class="fu">}</span></span>
+<span id="cb28-14"><a href="#cb28-14"></a><span class="ot">]</span></span></code></pre></div>
+      <p>また、カテゴリを新規作成 (追加) するための API ( <code>/api/admin/categories</code> )
+      は、次のようなリクエストボディを受け付けることを確認しておいてください。問題があれば、前回の
+      <a href="lecture08.html#カテゴリを追加するウェブapiの実装-コードの解説">講義資料</a>
+      を参照して修正してください。</p>
+      <div class="sourceCode" id="cb29"
       data-caption="POST /api/admin/categories のリクエストボディ (例)"><pre
-      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb28-1"><a href="#cb28-1"></a><span class="fu">{</span></span>
-<span id="cb28-2"><a href="#cb28-2"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ5&quot;</span></span>
-<span id="cb28-3"><a href="#cb28-3"></a><span class="fu">}</span></span></code></pre></div>
+      class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb29-1"><a href="#cb29-1"></a><span class="fu">{</span></span>
+<span id="cb29-2"><a href="#cb29-2"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;カテゴリ5&quot;</span></span>
+<span id="cb29-3"><a href="#cb29-3"></a><span class="fu">}</span></span></code></pre></div>
       <p><strong>httpYac</strong> を使用した POST リクエストの確認方法は次のとおりです
       (再掲)。すでに同じ名前のカテゴリが DB に存在する場合は、未登録の名前に変更してください。</p>
-      <div class="sourceCode" id="cb29"
+      <div class="sourceCode" id="cb30"
       data-caption="devtools/httpyac/LocalApi.http (抜粋・例)"><pre
-      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb29-1"><a href="#cb29-1"></a>### カテゴリ一覧の取得</span>
-<span id="cb29-2"><a href="#cb29-2"></a>GET http://localhost:3000/api/categories</span>
-<span id="cb29-3"><a href="#cb29-3"></a></span>
-<span id="cb29-4"><a href="#cb29-4"></a>### カテゴリの作成</span>
-<span id="cb29-5"><a href="#cb29-5"></a>POST http://localhost:3000/api/admin/categories</span>
-<span id="cb29-6"><a href="#cb29-6"></a>Content-Type: application/json</span>
-<span id="cb29-7"><a href="#cb29-7"></a></span>
-<span id="cb29-8"><a href="#cb29-8"></a>{</span>
-<span id="cb29-9"><a href="#cb29-9"></a>  &quot;name&quot;: &quot;カテゴリ5&quot;</span>
-<span id="cb29-10"><a href="#cb29-10"></a>}</span></code></pre></div>
+      class="sourceCode numberSource text numberLines"><code class="sourceCode"><span id="cb30-1"><a href="#cb30-1"></a>### カテゴリ一覧の取得</span>
+<span id="cb30-2"><a href="#cb30-2"></a>GET http://localhost:3000/api/categories</span>
+<span id="cb30-3"><a href="#cb30-3"></a></span>
+<span id="cb30-4"><a href="#cb30-4"></a>### カテゴリの作成</span>
+<span id="cb30-5"><a href="#cb30-5"></a>POST http://localhost:3000/api/admin/categories</span>
+<span id="cb30-6"><a href="#cb30-6"></a>Content-Type: application/json</span>
+<span id="cb30-7"><a href="#cb30-7"></a></span>
+<span id="cb30-8"><a href="#cb30-8"></a>{</span>
+<span id="cb30-9"><a href="#cb30-9"></a>  &quot;name&quot;: &quot;カテゴリ5&quot;</span>
+<span id="cb30-10"><a href="#cb30-10"></a>}</span></code></pre></div>
       <p>以下、ステップバイステップで段階的にカテゴリの追加フォームを実装していきます。フォームで条件に応じて
       CSS クラスを切り替える処理には、第06回と同じく <code>cn</code> を使います。</p>
       <h2 data-number="3.2" id="カテゴリの追加フォームの実装-第1段階"><span
       class="header-section-number">3.2</span> カテゴリの追加フォームの実装 (第1段階)</h2>
-      <p>プロジェクトフォルダに <code>src/app/admin/categories/new/page.tsx</code> を作成して<a
-      href="codes/09/code06.tsx">こちらのコード<i class="fa-solid fa-person-chalkboard"></i></a>を貼付け、開発モードでアプリを起動し、<code>/admin/categories/new</code>
-      にアクセスして動作確認してください。</p>
-      <!-- 図更新待ち: app_01.png（第1段階）。初期データ4カテゴリを表示し、名前欄が空でも「カテゴリを作成」が有効な状態を撮影。 -->
+      <p>プロジェクトフォルダに <code>src/app/admin/categories/new/page.tsx</code> を作成して <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code06.tsx">こちらのコード</a>
+      を貼付け、開発モード (<code>npm run dev</code>)
+      でアプリを起動し、<code>/admin/categories/new</code> にアクセスして動作確認してください
+      (ただし、現時点で全機能が動作するわけではありません)。</p>
       <figure>
-      <img src="figs/09/app_01.png" alt="img" />
+      <img src="figs/09/app_01a.png" alt="img" />
       <figcaption aria-hidden="true">img</figcaption>
       </figure>
       <ol type="1">
@@ -1333,21 +1401,22 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       がコールされ、カテゴリの一覧が画面に表示されることを確認してください。
       <ul>
       <li>各カテゴリをクリックすると <code>/admin/categories/[id]</code>
-      に遷移することを確認してください (遷移先のページは未実装なので 404 となります)。</li>
+      に遷移することを確認してください (遷移先のページは未実装なので <strong>404 Not Found</strong>
+      となります)。</li>
       </ul></li>
-      <li>テキストボックスに「名前」を入力してボタンを押下すると、開発ツール
-      (<code>F12</code>で起動) のコンソールに <span
+      <li>テキストボックスに「名前」を入力してボタンを押下すると、開発者ツール ( <code>F12</code>
+      で起動) のコンソールに <span
       class="masked"><code>POST /api/admin/categories =&gt; {"name":"カテゴリ5"}</code></span>
       のようなログが出力されることを確認してください。
       <ul>
-      <li>ただし、現状の実装では <strong>実際の「POST処理」は実行されていないこと</strong>
+      <li>ただし、現状の実装では <strong><u>実際の「POST処理」は実行されていないこと</u></strong>
       に注意してください。</li>
       </ul></li>
       <li>新しいカテゴリの名前についての <strong>バリデーション (値の検証)</strong>
       が実装されていないことを確認してください。
       <ul>
-      <li>テキストボックスが空欄でも「カテゴリを作成」のボタンが押下できてしまいます。</li>
-      <li>既存のカテゴリと同じ名前でも「カテゴリを作成」のボタンが押下できてしまいます。</li>
+      <li>テキストボックスが空欄でも「<strong>カテゴリを作成</strong>」のボタンが押下できてしまいます。</li>
+      <li>既存のカテゴリと同じ名前でも「<strong>カテゴリを作成</strong>」のボタンが押下できてしまいます。</li>
       </ul></li>
       </ol>
       <p>以上のように、<strong>このコードには「POST処理」と「バリデーション処理」が実装されていません</strong>。そのことを踏まえて、まずはじっくりとコードの読解に努めてください。特にしっかりと理解して欲しい部分は以下のようになります。</p>
@@ -1361,22 +1430,23 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <li><strong>第53行目</strong>から<strong>第65行目</strong>の「ボタンを押下したときの処理」</li>
       <li><strong>第99行目</strong>から<strong>第130行目</strong>の「<code>&lt;form&gt;</code>要素を使った入力フォームの構成」</li>
       </ul>
-      <p><strong>(プロンプト例)</strong></p>
-      <blockquote>
-      <p>Next.js (React)
+      <div class="prompts">
+      <ul>
+      <li>Next.js (React)
       を使用してブログアプリ開発をしています。そこで、<code>&lt;input type="text"&gt;</code> や
-      <code>&lt;button&gt;</code>
-      などの要素を使って、記事の投稿フォームを構成しています。これらの要素を
-      <code>&lt;form&gt;</code>
+      <code>&lt;button&gt;</code> などの要素を使って、記事の投稿フォームを構成しています。<br />
+      これらの要素を <code>&lt;form&gt;</code>
       の子要素にすることの意味について教えてください。<code>&lt;button&gt;</code> に
       <code>onClick</code> 属性を設定すれば送信処理を実装できるのに、わざわざ
-      <code>&lt;form&gt;</code> を使うことに理由があるのでしょうか</p>
-      </blockquote>
+      <code>&lt;form&gt;</code> を使うことに理由があるのでしょうか。</li>
+      </ul>
+      </div>
       <p>ある程度の理解ができたら、次のセクションに進んでください。</p>
       <h2 data-number="3.3" id="カテゴリの追加フォームの実装-第2段階"><span
       class="header-section-number">3.3</span> カテゴリの追加フォームの実装 (第2段階)</h2>
-      <p>バリデーション (値の検証) を実装したコードを<a
-      href="codes/09/code07.tsx">こちら<i class="fa-solid fa-person-chalkboard"></i></a>に示します。開発モードで実行して動作を確認してください。<strong>文字数が規定範囲にない場合</strong>、<span
+      <p>バリデーション (値の検証) を実装したコードを <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code07.tsx">こちら</a>に示します。</p>
+      <p>開発モードで実行して動作を確認してください。<strong>文字数が規定範囲にない場合</strong>、<span
       class="masked">既存のカテゴリと同じ名前を設定した場合</span>
       にバリデーションエラーとなります。</p>
       <figure>
@@ -1386,61 +1456,61 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <p>バリデーションをパスしない状態では <strong>ボタンが押下できないこと</strong>
       を確認してください
       (ボタンが薄色表示になり、マウスカーソルをあわせると<i class="fa-solid fa-ban"></i>マークになる)。
-      テキストボックスやボタンのバリデーションについては<a
+      テキストボックスやボタンのバリデーションについては <a
       href="lecture05.html#バリデーション">第05回講義</a>(Todoアプリ開発) のほぼ復習となります。</p>
       <p>ある程度の理解ができたら、次のセクションに進んでください。</p>
       <h2 data-number="3.4" id="カテゴリの追加フォームの実装-第3段階"><span
       class="header-section-number">3.4</span> カテゴリの追加フォームの実装 (第3段階)</h2>
       <p><code>/api/admin/categories</code> に対する <strong>POST処理</strong>
-      を追加実装したコードを<a
-      href="codes/09/code08.tsx">こちら<i class="fa-solid fa-person-chalkboard"></i></a>に示します。開発モードで実行して動作を確認してください。</p>
-      <!-- 図更新待ち: app_03.png。第3段階で未登録のカテゴリを1件追加し、入力欄が空に戻り、一覧にそのカテゴリが表示された状態を撮影。 -->
+      を追加実装したコードを <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code08.tsx">こちら</a>
+      に示します。開発モードで実行して動作を確認してください。</p>
       <figure>
       <img src="figs/09/app_03.png" alt="img" />
       <figcaption aria-hidden="true">img</figcaption>
       </figure>
-      <p>カテゴリを作成すると、入力欄が空になり、再取得した一覧に作成したカテゴリが表示されます。第08回と同じく
-      <code>npx prisma studio --url "file://./dev.db"</code> で Prisma Studio
-      を起動し、<code>Category</code>
-      テーブルにもレコードが追加されていることを確認してください。</p>
-      <!-- 図更新待ち: app_04.png。今回のコマンドで起動した Prisma Studio で Category を開き、app_03.png で追加した名前の行を撮影。 -->
+      <p>カテゴリを作成すると、入力欄が空になり、再取得した一覧に作成したカテゴリが表示されます。以下のコマンドで
+      Prisma Studio を起動し、</p>
+      <div class="sourceCode" id="cb31"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> prisma studio <span class="at">--url</span> <span class="st">&quot;file://./dev.db&quot;</span></span></code></pre></div>
+      <p><strong>Category</strong> テーブルにもレコードが追加されていることを確認してください。</p>
       <figure>
       <img src="figs/09/app_04.png" alt="img" />
       <figcaption aria-hidden="true">img</figcaption>
       </figure>
-      <p><strong>第71行目</strong>から<strong>第99行目</strong>が主な追加実装となります。次の処理をじっくり読み解いてください。<code>fetch</code>
+      <p><strong>第71行目</strong> から <strong>第99行目</strong>
+      が主な追加実装となります。次の処理をじっくり読み解いてください。<code>fetch</code>
       関数の第2引数が、<code>GET</code> の場合とは、どのように違うかに注意してください。</p>
-      <div class="sourceCode" id="cb30"
+      <div class="sourceCode" id="cb32"
       data-caption="src/app/admin/categories/new/page.tsx (カテゴリの追加・抜粋)"
-      data-startFrom="71"><pre class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript" style="counter-reset: source-line 70;"><span id="cb30-71"><a href="#cb30-71"></a><span class="co">// ▼▼ 追加 ウェブAPI (/api/admin/categories) にPOSTリクエストを送信する処理</span></span>
-<span id="cb30-72"><a href="#cb30-72"></a><span class="cf">try</span> {</span>
-<span id="cb30-73"><a href="#cb30-73"></a>  <span class="kw">const</span> requestUrl <span class="op">=</span> <span class="st">&quot;/api/admin/categories&quot;</span><span class="op">;</span></span>
-<span id="cb30-74"><a href="#cb30-74"></a>  <span class="kw">const</span> res <span class="op">=</span> <span class="cf">await</span> <span class="fu">fetch</span>(requestUrl<span class="op">,</span> {</span>
-<span id="cb30-75"><a href="#cb30-75"></a>    method<span class="op">:</span> <span class="st">&quot;POST&quot;</span><span class="op">,</span></span>
-<span id="cb30-76"><a href="#cb30-76"></a>    cache<span class="op">:</span> <span class="st">&quot;no-store&quot;</span><span class="op">,</span></span>
-<span id="cb30-77"><a href="#cb30-77"></a>    headers<span class="op">:</span> {</span>
-<span id="cb30-78"><a href="#cb30-78"></a>      <span class="st">&quot;Content-Type&quot;</span><span class="op">:</span> <span class="st">&quot;application/json&quot;</span><span class="op">,</span></span>
-<span id="cb30-79"><a href="#cb30-79"></a>    }<span class="op">,</span></span>
-<span id="cb30-80"><a href="#cb30-80"></a>    body<span class="op">:</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>({ name<span class="op">:</span> newCategoryName })<span class="op">,</span></span>
-<span id="cb30-81"><a href="#cb30-81"></a>  })<span class="op">;</span></span>
-<span id="cb30-82"><a href="#cb30-82"></a></span>
-<span id="cb30-83"><a href="#cb30-83"></a>  <span class="cf">if</span> (<span class="op">!</span>res<span class="op">.</span><span class="at">ok</span>) {</span>
-<span id="cb30-84"><a href="#cb30-84"></a>    <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="vs">`</span><span class="sc">${</span>res<span class="op">.</span><span class="at">status</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>res<span class="op">.</span><span class="at">statusText</span><span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span> <span class="co">// -&gt; catch節に移動</span></span>
-<span id="cb30-85"><a href="#cb30-85"></a>  }</span>
-<span id="cb30-86"><a href="#cb30-86"></a></span>
-<span id="cb30-87"><a href="#cb30-87"></a>  <span class="fu">setNewCategoryName</span>(<span class="st">&quot;&quot;</span>)<span class="op">;</span></span>
-<span id="cb30-88"><a href="#cb30-88"></a>  <span class="fu">setIsLoading</span>(<span class="kw">true</span>)<span class="op">;</span></span>
-<span id="cb30-89"><a href="#cb30-89"></a>  <span class="cf">await</span> <span class="fu">fetchCategories</span>()<span class="op">;</span> <span class="co">// カテゴリの一覧を再取得</span></span>
-<span id="cb30-90"><a href="#cb30-90"></a>} <span class="cf">catch</span> (error) {</span>
-<span id="cb30-91"><a href="#cb30-91"></a>  <span class="kw">const</span> errorMsg <span class="op">=</span></span>
-<span id="cb30-92"><a href="#cb30-92"></a>    error <span class="kw">instanceof</span> <span class="bu">Error</span></span>
-<span id="cb30-93"><a href="#cb30-93"></a>      <span class="op">?</span> <span class="vs">`カテゴリのPOSTリクエストに失敗しました</span><span class="sc">\n${</span>error<span class="op">.</span><span class="at">message</span><span class="sc">}</span><span class="vs">`</span></span>
-<span id="cb30-94"><a href="#cb30-94"></a>      <span class="op">:</span> <span class="vs">`予期せぬエラーが発生しました</span><span class="sc">\n${</span>error<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
-<span id="cb30-95"><a href="#cb30-95"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(errorMsg)<span class="op">;</span></span>
-<span id="cb30-96"><a href="#cb30-96"></a>  <span class="bu">window</span><span class="op">.</span><span class="fu">alert</span>(errorMsg)<span class="op">;</span></span>
-<span id="cb30-97"><a href="#cb30-97"></a>} <span class="cf">finally</span> {</span>
-<span id="cb30-98"><a href="#cb30-98"></a>  <span class="fu">setIsSubmitting</span>(<span class="kw">false</span>)<span class="op">;</span></span>
-<span id="cb30-99"><a href="#cb30-99"></a>}</span></code></pre></div>
+      data-startFrom="71"><pre class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript" style="counter-reset: source-line 70;"><span id="cb32-71"><a href="#cb32-71"></a><span class="co">// ▼▼ 追加 ウェブAPI (/api/admin/categories) にPOSTリクエストを送信する処理</span></span>
+<span id="cb32-72"><a href="#cb32-72"></a><span class="cf">try</span> {</span>
+<span id="cb32-73"><a href="#cb32-73"></a>  <span class="kw">const</span> requestUrl <span class="op">=</span> <span class="st">&quot;/api/admin/categories&quot;</span><span class="op">;</span></span>
+<span id="cb32-74"><a href="#cb32-74"></a>  <span class="kw">const</span> res <span class="op">=</span> <span class="cf">await</span> <span class="fu">fetch</span>(requestUrl<span class="op">,</span> {</span>
+<span id="cb32-75"><a href="#cb32-75"></a>    method<span class="op">:</span> <span class="st">&quot;POST&quot;</span><span class="op">,</span></span>
+<span id="cb32-76"><a href="#cb32-76"></a>    cache<span class="op">:</span> <span class="st">&quot;no-store&quot;</span><span class="op">,</span></span>
+<span id="cb32-77"><a href="#cb32-77"></a>    headers<span class="op">:</span> {</span>
+<span id="cb32-78"><a href="#cb32-78"></a>      <span class="st">&quot;Content-Type&quot;</span><span class="op">:</span> <span class="st">&quot;application/json&quot;</span><span class="op">,</span></span>
+<span id="cb32-79"><a href="#cb32-79"></a>    }<span class="op">,</span></span>
+<span id="cb32-80"><a href="#cb32-80"></a>    body<span class="op">:</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>({ name<span class="op">:</span> newCategoryName })<span class="op">,</span></span>
+<span id="cb32-81"><a href="#cb32-81"></a>  })<span class="op">;</span></span>
+<span id="cb32-82"><a href="#cb32-82"></a></span>
+<span id="cb32-83"><a href="#cb32-83"></a>  <span class="cf">if</span> (<span class="op">!</span>res<span class="op">.</span><span class="at">ok</span>) {</span>
+<span id="cb32-84"><a href="#cb32-84"></a>    <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="vs">`</span><span class="sc">${</span>res<span class="op">.</span><span class="at">status</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>res<span class="op">.</span><span class="at">statusText</span><span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span> <span class="co">// -&gt; catch節に移動</span></span>
+<span id="cb32-85"><a href="#cb32-85"></a>  }</span>
+<span id="cb32-86"><a href="#cb32-86"></a></span>
+<span id="cb32-87"><a href="#cb32-87"></a>  <span class="fu">setNewCategoryName</span>(<span class="st">&quot;&quot;</span>)<span class="op">;</span></span>
+<span id="cb32-88"><a href="#cb32-88"></a>  <span class="fu">setIsLoading</span>(<span class="kw">true</span>)<span class="op">;</span></span>
+<span id="cb32-89"><a href="#cb32-89"></a>  <span class="cf">await</span> <span class="fu">fetchCategories</span>()<span class="op">;</span> <span class="co">// カテゴリの一覧を再取得</span></span>
+<span id="cb32-90"><a href="#cb32-90"></a>} <span class="cf">catch</span> (error) {</span>
+<span id="cb32-91"><a href="#cb32-91"></a>  <span class="kw">const</span> errorMsg <span class="op">=</span></span>
+<span id="cb32-92"><a href="#cb32-92"></a>    error <span class="kw">instanceof</span> <span class="bu">Error</span></span>
+<span id="cb32-93"><a href="#cb32-93"></a>      <span class="op">?</span> <span class="vs">`カテゴリのPOSTリクエストに失敗しました</span><span class="sc">\n${</span>error<span class="op">.</span><span class="at">message</span><span class="sc">}</span><span class="vs">`</span></span>
+<span id="cb32-94"><a href="#cb32-94"></a>      <span class="op">:</span> <span class="vs">`予期せぬエラーが発生しました</span><span class="sc">\n${</span>error<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb32-95"><a href="#cb32-95"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(errorMsg)<span class="op">;</span></span>
+<span id="cb32-96"><a href="#cb32-96"></a>  <span class="bu">window</span><span class="op">.</span><span class="fu">alert</span>(errorMsg)<span class="op">;</span></span>
+<span id="cb32-97"><a href="#cb32-97"></a>} <span class="cf">finally</span> {</span>
+<span id="cb32-98"><a href="#cb32-98"></a>  <span class="fu">setIsSubmitting</span>(<span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb32-99"><a href="#cb32-99"></a>}</span></code></pre></div>
       <h1 data-number="4" id="カテゴリの変更削除フォームの実装"><span
       class="header-section-number">4</span> カテゴリの変更・削除フォームの実装</h1>
       <p><code>/admin/categories/[id]</code> でアクセス可能な
@@ -1483,18 +1553,22 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       </tr>
       </tbody>
       </table>
-      <p>実装例を<a
-      href="codes/09/code09.tsx">こちら<i class="fa-solid fa-person-chalkboard"></i></a>に示します。まずは、コード例を参照せずに<strong>自分で実装にチャレンジ</strong>してみてください。そのプロセスのなかで
-      <span class="masked">「どうやって実装すれば良いのか分からない」</span>
+      <p>実装例を <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code09.tsx">こちら</a>
+      に示します。まずは、コード例を参照せずに<strong>自分で実装にチャレンジ</strong>してみてください。</p>
+      <p>そのプロセスのなかで <span class="masked">「どうやって実装すれば良いのか分からない」</span>
       ということが明確になるので
       (頭のなかで整理されるので)、それから実装例を見たほうが圧倒的に知識定着率が高くなります。</p>
       <p>現在のカテゴリ名は、取得したカテゴリの一覧から URL の <code>id</code>
-      に一致する項目を探して表示します。改名したあとは一覧を再取得し、現在の名前にも変更が反映されることを確認してください。</p>
-      <p>削除に成功すると <code>/admin/categories</code> に移動します。この一覧ページは<a
-      href="#冬休みの宿題">冬休みの宿題</a>で作るため、この時点では遷移先が <strong>404</strong>
-      になります。削除されたことは <code>/admin/categories/new</code>
+      に一致する項目を探して表示します。名前を変更したあとは一覧を再取得し、現在の名前にも変更が反映されることを確認してください。</p>
+      <p>削除に成功すると <code>/admin/categories</code> に移動します。この一覧ページは <a
+      href="#課題2に向けた準備">課題2に向けた準備</a> で作成してもらうため、この時点では遷移先が
+      <strong>404 Not Found</strong> になります。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>実際に、カテゴリが削除されたかどうかは <code>/admin/categories/new</code>
       に戻って一覧を表示するか、<code>GET /api/categories</code>
-      のレスポンスを確認してください。</p>
+      のレスポンスから確認してください。</p>
+      </div>
       <h1 data-number="5" id="投稿記事の新規作成フォームの実装"><span
       class="header-section-number">5</span> 投稿記事の新規作成フォームの実装</h1>
       <p><code>/admin/posts/new</code> に、次のような <strong>投稿記事の新規作成フォーム</strong>
@@ -1505,31 +1579,36 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       </figure>
       <ul>
       <li><strong>画像をアップロードする機能</strong>については、次回以降の講義で解説します。現段階では「画像のURL」を与えるように実装してください。なお、宿題で記事詳細を自作
-      API に切り替えたあと、ここで指定した URL の画像を表示するためには <span
-      class="masked">「next.config.ts」を適切に設定</span> する必要があります。詳しくは<a
+      API に切り替えたあと、<code>next/image</code>
+      の画像最適化を使って外部画像を表示する場合は、画像の配信元を <span
+      class="masked"><strong>next.config.ts</strong> の <code>remotePatterns</code></span>
+      で許可してください。詳しくは<a
       href="lecture07.html#動作確認と画像取得に関する設定変更">第07回講義</a>の解説を参照してください。</li>
       </ul>
-      <p>実装例を<a
-      href="codes/09/code10.tsx">こちら<i class="fa-solid fa-person-chalkboard"></i></a>に示します。まずは、コード例を参照せずに<strong>自分で実装にチャレンジ</strong>してみてください。</p>
+      <p>実装例を <a
+      href="https://github.com/TakeshiWada1980/Programming3-2026/tree/main/docs/codes/09/code10.tsx">こちら</a>
+      に示します。まずは、コード例を参照せずに <strong>自分で実装にチャレンジ</strong>
+      してみてください。</p>
       <p>フォームは <strong>src/app/admin/posts/new/page.tsx</strong>
       に実装します。カテゴリを選んで投稿すると、<code>POST /api/admin/posts</code> が返した
       <code>id</code> を使って <code>/posts/[id]</code> に移動します。</p>
       <p>この時点では詳細ページがまだ <strong>microCMS</strong> からデータを取得するため、SQLite
-      に保存した記事は遷移先では表示されません。<code>npx prisma studio --url "file://./dev.db"</code>
-      で Prisma Studio を起動し、<strong><code>Post</code> テーブル</strong>
+      に保存した記事は遷移先では表示されません。</p>
+      <p>Prisma Studio を起動し、<strong><code>Post</code> テーブル</strong>
       に投稿した記事が追加されたことを確認してください。<code>GET /api/posts/[id]</code>
       の実装、詳細ページの切り替え、投稿後にその記事が表示されることの確認は、<a
-      href="#冬休みの宿題">冬休みの宿題</a>で行います。</p>
-      <h1 data-number="6" id="冬休みの宿題"><span class="header-section-number">6</span>
-      冬休みの宿題</h1>
-      <div class="note type-caution">
-      <p><strong>これまでと比較して格段に「高難易度の課題」です。その分だけ、実装できたときには大きく成長していることは間違いないので頑張って取り組んでください。</strong></p>
+      href="#課題2に向けた準備">課題2に向けた準備</a> のなかで行います。</p>
+      <h1 data-number="6" id="課題2に向けた準備"><span class="header-section-number">6</span>
+      課題2に向けた準備</h1>
+      <div class="balloon char-01 face-01 tone-pink">
+      <p>これまでと比較して格段に「高難易度の課題」です。その分だけ、理解して実装できたときには大きく成長していることは間違いないので頑張って取り組んでください。</p>
       </div>
-      <p>まず、次のAPIを全て実装してください。<strong>★</strong>印のAPIは
-      <strong>ここまでの講義で実装済み</strong> です。<u>実質3件が新規実装が必要なAPI</u>
+      <p>まず、次の API を全て実装してください。<strong>★</strong>印の API は
+      <strong>ここまでの講義で実装済み</strong> です。<u>実質 3 件が新規実装が必要なAPI</u>
       になります。なお、レスポンスのボディについては、<a
-      href="lecture08.html#ex演習-宿題-20分">こちら</a>のように<strong>自由に仕様変更しても問題ありません</strong>。ただし
-      <span class="masked">データベースのスキーマ (schema.prisma )</span>
+      href="lecture08.html#ex演習-宿題-20分">こちら</a>
+      のように<strong>自由に仕様変更しても問題ありません</strong>。ただし <span
+      class="masked">データベースのスキーマ (schema.prisma)</span>
       については変更しないでください。</p>
       <table>
       <thead>
@@ -1582,7 +1661,7 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <td>GET</td>
       <td>投稿記事 (単体) を取得</td>
       <td style="text-align: center;"></td>
-      <td style="text-align: center;"><font color="deepink" size="-1">未実装</font></td>
+      <td style="text-align: center;"><font color="deeppink" size="-1">未実装</font></td>
       </tr>
       <tr>
       <td>/api/admin/posts</td>
@@ -1596,14 +1675,14 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <td>PUT</td>
       <td>投稿記事の内容を更新</td>
       <td style="text-align: center;">必要</td>
-      <td style="text-align: center;"><font color="deepink" size="-1">未実装</font></td>
+      <td style="text-align: center;"><font color="deeppink" size="-1">未実装</font></td>
       </tr>
       <tr>
       <td>/api/admin/posts/[id]</td>
       <td>DELETE</td>
       <td>投稿記事を削除</td>
       <td style="text-align: center;"></td>
-      <td style="text-align: center;"><font color="deepink" size="-1">未実装</font></td>
+      <td style="text-align: center;"><font color="deeppink" size="-1">未実装</font></td>
       </tr>
       </tbody>
       </table>
@@ -1623,7 +1702,9 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <code>categories[].category</code>
       に入っています。表示処理や型定義をこの構造に合わせてください。詳細の画像 URL は
       <code>coverImage.url</code> から <code>coverImageURL</code>
-      に変わり、画像の幅と高さはレスポンスに含まれません。</li>
+      に変わり、画像の幅と高さはレスポンスに含まれません。<code>next/image</code>
+      を使う場合は、<code>width</code> と <code>height</code> を指定するか、<code>fill</code>
+      を使って表示してください。</li>
       <li>切り替えたあとに <code>/admin/posts/new</code>
       から投稿し、遷移先でその記事が表示されることを確認してください。トップページの一覧からも記事を開いて確認してください。</li>
       </ul>
@@ -1697,31 +1778,31 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <p>デザインや機能によっては、<strong>これまでの授業で習っていない (紹介されていない)
       ライブラリやテクニックが必要になります</strong>。そこは、生成AIのサポートを受けて乗り越えてください。</p>
       <p><strong><em>課題2</em></strong>
-      として、上記の各ページの「<strong>スクリーンショット</strong>」と「<strong>各コードへのリンク</strong>」を提出してもらうことを予定しています。提出期限と提出方法は、授業での案内を確認してください。</p>
-      <div class="note type-tips">
-      <p><strong>どうしても実装できないときは…</strong></p>
-      <p>昨年度の<a
-      href="https://github.com/TakeshiWada1980/next-blog-app-2025/tree/feature/sqlite">リポジトリ
-      (feature/sqliteブランチ)</a>と、以下のデザイン例 (スクリーンショット)
-      を参考にしてください。</p>
+      として、上記の各ページの「<strong>スクリーンショット</strong>」と「<strong>各コードへのリンク</strong>」を提出してもらう予定です。提出期限
+      (12月27日 23:00 〆切) と提出方法の詳細は、次回の講義で案内します。</p>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>どうしても実装できないときは、<a
+      href="https://github.com/TakeshiWada1980/next-blog-app-2026/tree/lecture09">こちらのリポジトリ</a>
+      と、以下のデザイン例 (スクリーンショット)
+      を参考にしてください。一覧画面の図には、オプションの削除ボタンも含まれています。</p>
       <ul>
-      <li>/admin/categories の<a href="figs/09/blog-app_02.png">デザイン例</a></li>
-      <li>/admin/posts の<a href="figs/09/blog-app_01.png">デザイン例</a></li>
-      <li>/admin/posts/[id] の<a href="figs/09/blog-app_03.png">デザイン例</a></li>
+      <li><code>/admin/categories</code> の <a href="figs/09/blog-app_02.png">デザイン例</a></li>
+      <li><code>/admin/posts</code> の <a href="figs/09/blog-app_01.png">デザイン例</a></li>
+      <li><code>/admin/posts/[id]</code> の <a href="figs/09/blog-app_03.png">デザイン例</a></li>
       </ul>
       </div>
       <div class="note type-senior">
       <p><strong>さらなるスキル向上を目指すなら…</strong></p>
       <ul>
       <li>同じ型定義が複数箇所で必要になったときは <code>_types</code>
-      フォルダのなかに型定義専用のファイルを作成し、そこから型をインポートして使うようにしてみましょう。これにより、型の一貫性が保たれ、変更管理も容易になります
+      フォルダのなかに型定義専用のファイルを作成し、そこから型をインポートして使うようにしてみてください。これにより、型の一貫性が保たれ、変更管理も容易になります
       (つまり「保守性」と「再利用性」が向上します)。</li>
       <li>複数のページで共通して使用するUIコンポーネント (例えばボタンやカテゴリタグなど) は
       <code>_components</code>
-      フォルダに切り出して、再利用可能なモジュールとして管理するようにしてみましょう。</li>
+      フォルダに切り出して、再利用可能なモジュールとして管理するようにしてみてください。</li>
       <li>現在、記事の投稿フォームは <code>onChange</code> と <code>useState</code>
       で値の管理やバリデーション (文字数のチェックなど)
-      をしています。これは基本形として大事ですが、多く現場では <a
+      をしています。これは基本形として大事ですが、多くの現場では <a
       href="https://www.google.com/search?q=zod+react+hook+form">react-hook-form と zod</a>
       というライブラリが使用されています。定番のライブラリとなるので、ぜひ試してみてください。</li>
       <li><code>fetch</code> 関数によるデータ取得 (HTTP GET) がマスターできたら、次は
@@ -1731,9 +1812,10 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       </ul>
       </div>
       <div class="note type-senior">
-      <p><strong>生成AIからコードレビューを受けてみましょう</strong></p>
+      <p><strong>生成AIからコードレビューを受けてみてください</strong></p>
       <p>生成AIを利用して<a
-      href="https://www.google.com/search?q=エンジニア+コードレビューとは">コードレビュー</a>を受けてみましょう。要求される実行結果が得られるプログラムが書けても「<strong>果たしてベストな書き方になっているのか</strong>」「<strong>実際の現場で通用するレベルのコードになっているのか</strong>」という疑問や不安が残っていると思います。そのような場合、次のようなプロンプトを利用して、コードレビューを受けてみてください。</p>
+      href="https://www.google.com/search?q=エンジニア+コードレビューとは">コードレビュー</a>を受けてみてください。要求される実行結果が得られるプログラムが書けても「<strong>果たしてベストな書き方になっているのか</strong>」「<strong>実際の現場で通用するレベルのコードになっているのか</strong>」という疑問や不安が残っていると思います。そのような場合、次のようなプロンプトを利用して、コードレビューを受けてみてください。</p>
+      </div>
       <div class="prompts">
       <ul>
       <li><blockquote>
@@ -1749,7 +1831,6 @@ CREATE TABLE IF NOT EXISTS &quot;Post&quot; (
       <li>命名や構造が適切で理解しやすいか</li>
       </ol></li>
       </ul>
-      </div>
       </div>
       <!-- ---------------------------------------- -->
     </main>

@@ -224,6 +224,10 @@ h2 .header-section-number {
   margin-right: -0.1em;
 }
 
+.markdown-body :is(h1, h2, h3, h4, h5, h6) i.fa-stopwatch {
+  margin-right: 0.1em;
+}
+
 .markdown-body p i[class^="fa-"] {
   margin-left: -0.4em;
   margin-right: 0.6em;

@@ -21,7 +21,7 @@ export const POST = async (req: NextRequest) => {
         title,
         content,
         coverImageURL,
-        // Prismaのネスト機能で関連カテゴリを同時作成（中間テーブル自動生成）
+        // Prisma のネストした書き込みで、中間テーブルに関連レコードを同時に作成
         // もし、カテゴリが存在しなければ外部キー制約違反エラー "P2003" が発生
         categories: {
           create: categoryIds.map((categoryId) => ({
