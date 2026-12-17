@@ -726,6 +726,20 @@ Your database is now in sync with your Prisma schema. Done in 11.62s</code></pre
       <img src="figs/10/supabase_27.png" alt="img" />
       <figcaption aria-hidden="true">img</figcaption>
       </figure>
+      <div class="balloon char-01 face-05 tone-blue">
+      <p>このブログアプリでは、手動で追加した管理者のアカウントでログインします。管理者を追加したら、<strong>新規ユーザの登録を無効</strong>
+      にしておいてください。</p>
+      <ol type="1">
+      <li>「Authentication」の「<strong>Sign In / Providers</strong>」を開きます。</li>
+      <li>「User Signups」の「<strong>Allow new users to sign up</strong>」をオフにします。</li>
+      <li>「<strong>Save
+      changes</strong>」を押下します。登録済みの管理者は、引き続きメールアドレスとパスワードでログインできます。</li>
+      </ol>
+      <figure>
+      <img src="figs/10/supabase_31.png" alt="Authentication で新規ユーザ登録をオフにする手順" />
+      <figcaption aria-hidden="true">Authentication で新規ユーザ登録をオフにする手順</figcaption>
+      </figure>
+      </div>
       <h2 data-number="4.7" id="フロントエンドで使用するapiキーの取得"><span
       class="header-section-number">4.7</span> フロントエンドで使用するAPIキーの取得</h2>
       <p>ブログアプリのフロントエンドでは、<strong>SupabaseClient</strong>
@@ -934,8 +948,10 @@ Your database is now in sync with your Prisma schema. Done in 11.62s</code></pre
       <strong>トークン (JWT)</strong>
       になります。ログアウトに成功すると、ブラウザのローカルストレージからセッション情報が削除されます。</p>
       <figure>
-      <img src="figs/10/app_04.png" alt="img" />
-      <figcaption aria-hidden="true">img</figcaption>
+      <img src="figs/10/app_04.png"
+      alt="開発者ツールの Application からアクセストークンの保存場所を確認する手順" />
+      <figcaption aria-hidden="true">開発者ツールの Application
+      からアクセストークンの保存場所を確認する手順</figcaption>
       </figure>
       <p>Supabase が発行する JWT は、ヘッダ、ペイロード、署名の 3 部分を <code>.</code>
       でつないだ文字列です。ヘッダとペイロードは <span class="masked">JSON を Base64URL
@@ -959,7 +975,7 @@ Your database is now in sync with your Prisma schema. Done in 11.62s</code></pre
       <li>デベロッパーツールから <code>access_token</code> を取得して
       (項目を選んで右クリックから「値をコピー」して)、その内容を以下のサイトに貼り付けてください。ログインしていない状態では
       <code>access_token</code> が存在しないので注意してください。</li>
-      <li>JWTの公式ページ (<a href="https://jwt.io/">https://jwt.io/</a>) にアクセスして、Encoded
+      <li>JWTの公式ページ ( <a href="https://jwt.io/">https://jwt.io/</a> ) にアクセスして、Encoded
       に値を貼り付けてください。</li>
       <li>Decoded の PAYLOAD から、復元された JSON の内容を確認してください。</li>
       </ol>

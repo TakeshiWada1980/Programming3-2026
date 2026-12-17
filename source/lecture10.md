@@ -524,6 +524,18 @@ Supabase の認証機能を使って **メールアドレス (ログインID)** 
 
 ![img](figs/10/supabase_27.png)
 
+::: {.balloon .char-01 .face-05 .tone-blue}
+
+このブログアプリでは、手動で追加した管理者のアカウントでログインします。管理者を追加したら、**新規ユーザの登録を無効** にしておいてください。
+
+1. 「Authentication」の「**Sign In / Providers**」を開きます。
+2. 「User Signups」の「**Allow new users to sign up**」をオフにします。
+3. 「**Save changes**」を押下します。登録済みの管理者は、引き続きメールアドレスとパスワードでログインできます。
+
+![Authentication で新規ユーザ登録をオフにする手順](figs/10/supabase_31.png)
+
+:::
+
 ### フロントエンドで使用するAPIキーの取得
 
 ブログアプリのフロントエンドでは、**SupabaseClient** (`@supabase/supabase-js`) を使ってログインやログアウトを行います。そのために、自分のプロジェクトの URL と **Publishable key** を取得します。
@@ -700,7 +712,7 @@ const router = useRouter();
 
 ローカルストレージに保存された情報 (トークンを含む) は、**デベロッパーツール** ( `F12` で起動) を使って、以下のように確認できます。`access_token` が **トークン (JWT)** になります。ログアウトに成功すると、ブラウザのローカルストレージからセッション情報が削除されます。
 
-![img](figs/10/app_04.png)
+![開発者ツールの Application からアクセストークンの保存場所を確認する手順](figs/10/app_04.png)
 
 Supabase が発行する JWT は、ヘッダ、ペイロード、署名の 3 部分を `.` でつないだ文字列です。ヘッダとペイロードは <span class="masked">JSON を Base64URL でエンコードしたもの</span> です。署名を検証すると、信頼する発行元が発行したトークンかどうかや、内容が書き換えられていないかを確認できます。
 
@@ -715,7 +727,7 @@ Supabase が発行する JWT は、ヘッダ、ペイロード、署名の 3 部
 トークン (JWT) は、JSON文字列をBASE64URLエンコードしてつくられているので、デコードすれば元のJSON が復元可能です。[JWTの公式ページ](https://jwt.io/)では、そのデコード処理がブラウザ上で実行できるので、以下の手順で試してください。
 
 1. デベロッパーツールから `access_token` を取得して (項目を選んで右クリックから「値をコピー」して)、その内容を以下のサイトに貼り付けてください。ログインしていない状態では `access_token` が存在しないので注意してください。
-2. JWTの公式ページ ([https://jwt.io/](https://jwt.io/)) にアクセスして、Encoded に値を貼り付けてください。
+2. JWTの公式ページ ( [https://jwt.io/](https://jwt.io/) ) にアクセスして、Encoded に値を貼り付けてください。
 3. Decoded の PAYLOAD から、復元された JSON の内容を確認してください。
  
 ![img](figs/10/jwt_01.png)
